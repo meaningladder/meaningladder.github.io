@@ -16,7 +16,7 @@ import {
   FEEDBACK_KINDS, FEEDBACK_MAX, feedbackPayload, feedbackUrl,
 } from "./logic.js";
 import { ICONS as PHOSPHOR } from "./icons.js";
-import { LEVELS, chainRank, gameNumber, rulesFor } from "./seeded.js";
+import { LEVELS, chainRank, dailyLevels, gameNumber, rulesFor } from "./seeded.js";
 
 const app = document.getElementById("app");
 
@@ -93,9 +93,9 @@ function saveResult(date, state) {
   store.set("results", results);
 }
 
-// One entry per level for a day: its saved result and whether it's in progress.
-function dayLevels(date, results) {
-  return LEVELS.map((level) => {
+// One entry per daily level of a day: its saved result and whether it's in progress.
+function dayLevels(config, date, results) {
+  return dailyLevels(config, date).map((level) => {
     const r = results[resultKey(date, level)];
     return { level, r, inProgress: !r && Boolean(store.get(`game:${date}:${level}`)) };
   });
@@ -110,8 +110,9 @@ function bestMedal(levels) {
 }
 
 // The first level of a day that isn't finished yet (where a plain #/game/N goes).
-function nextLevel(date, results, after = null) {
-  const order = after ? [...LEVELS.slice(LEVELS.indexOf(after) + 1), ...LEVELS] : LEVELS;
+function nextLevel(config, date, results, after = null) {
+  const levels = dailyLevels(config, date);
+  const order = after ? [...levels.slice(levels.indexOf(after) + 1), ...levels] : levels;
   return order.find((lv) => lv !== after && !results[resultKey(date, lv)]) ?? null;
 }
 
@@ -147,7 +148,7 @@ function showHelp() {
       h("li", {}, "A ", h("b", {}, "hint"), " shows a letter of the next word (never the first) for one move; the last hint plays the word. Every word and hint is a move: finish in ",
         h("b", {}, "par"), " for gold.")),
     h("p", { class: "sub example-caption" }, "Example: after dog, the clue says “Dog is a kind of this”. “cat”? Not it, one move. “animal”: yes."),
-    h("p", { class: "sub example-caption" }, "Three new ladders every day: Easy, Medium and Hard. Unlimited has as many as you like."))
+    h("p", { class: "sub example-caption" }, "A new ladder every day: Easy, Medium and Hard take turns. Unlimited has as many as you like."))
   );
 }
 
@@ -304,7 +305,7 @@ function route() {
 async function openDay(n) {
   const config = await loadConfig();
   const date = dateOfGame(n, config);
-  location.replace(`#/game/${n}/${nextLevel(date, getResults()) ?? "easy"}`);
+  location.replace(`#/game/${n}/${nextLevel(config, date, getResults()) ?? dailyLevels(config, date)[0]}`);
 }
 
 function render(...nodes) {
@@ -323,13 +324,13 @@ const weekdayIndex = (dateStr) => {
 function dayChip(date, config, results, t, { weekdayLabel = false } = {}) {
   const num = gameNumberOrNull(date, config);
   const playable = num !== null && date <= t;
-  const levels = dayLevels(date, results);
+  const levels = dayLevels(config, date, results);
   const solved = levels.filter((x) => x.r?.status === "won").length;
   const touched = levels.some((x) => x.r || x.inProgress);
   const medal = bestMedal(levels);
   const cls = ["chip", date === t && "today", solved && "won", !solved && touched && "played"]
     .filter(Boolean).join(" ");
-  const state = solved ? `, ${solved} of 3 solved, best ${medal.label}` : touched ? ", started" : "";
+  const state = solved ? `, ${solved} of ${levels.length} solved, best ${medal.label}` : touched ? ", started" : "";
   const classic = num ? classicLabel(config, date) : "";
   const label = `${longDate(date)}${num ? `, game ${num}` : ""}${classic ? `, ${classic}` : ""}${state}`;
   const inner = [
@@ -352,9 +353,11 @@ async function showHome() {
   const t = today();
   const n = gameNumberOrNull(t, config);
   const results = getResults();
-  // Three level buttons for today: each shows its own status.
-  const dailyLevels = n && h("div", { class: "levels", role: "group", "aria-label": "Today's ladders" },
-    dayLevels(t, results).map(({ level, r, inProgress }) => {
+  // A button per daily level today (one since oneLevelFrom): each shows its own status.
+  const todayLevels = n && dayLevels(config, t, results);
+  const levelButtons = n && h("div", { class: "levels", role: "group",
+    "aria-label": todayLevels.length > 1 ? "Today's ladders" : "Today's ladder" },
+    todayLevels.map(({ level, r, inProgress }) => {
       const medal = r?.status === "won" ? resultMedal(r) : null;
       const status = medal ? `${scoreOf(r)} moves · ${resultPoints(r)} pts` : r?.status === "gaveUp" ? "Gave up" : inProgress ? "Resume" : "Play";
       return h("a", { class: `level-btn${medal ? " solved" : ""}`, href: `#/game/${n}/${level}`,
@@ -376,7 +379,7 @@ async function showHome() {
       ),
     !n && h("p", { class: "note" },
       `Game #1 arrives on ${longDate(config.launchDate)}. Try an unlimited ladder meanwhile!`),
-    dailyLevels,
+    levelButtons,
     h("ol", { class: "week", "aria-label": "This week" }, chips));
 
   const practice = h("section", { class: "card", "aria-labelledby": "practice-title" },
@@ -409,8 +412,8 @@ async function showHome() {
       h("button", { class: "link-btn", onClick: showStats }, "Statistics"),
       h("button", { class: "link-btn", onClick: () => showFeedback() }, "Send feedback")),
     // Plain words for people (and search engines) who don't know the game yet.
-    h("p", { class: "about" }, "Meaning Ladder is a free daily word puzzle. Each day has three word ladders, ",
-      "easy, medium and hard: climb from the start word to the goal one step at a time, ",
+    h("p", { class: "about" }, "Meaning Ladder is a free daily word puzzle. A new word ladder every day, ",
+      "rotating through easy, medium and hard: climb from the start word to the goal one step at a time, ",
       "each word close in meaning to the last. Play past days or unlimited ladders any time."),
     // ConceptNet's license (CC BY-SA 4.0) asks for credit wherever it's used.
     h("p", { class: "credits" }, "Word links from ",
@@ -444,12 +447,12 @@ async function showArchive() {
     const dates = Array.from({ length: daysInMonth }, (_, i) => addDays(cursor, i));
     const released = dates.filter((d) => d >= config.launchDate && d <= t);
     const solved = released.reduce((sum, d) =>
-      sum + dayLevels(d, results).filter((x) => x.r?.status === "won").length, 0);
+      sum + dayLevels(config, d, results).filter((x) => x.r?.status === "won").length, 0);
     const offset = weekdayIndex(cursor);
     months.push(h("section", { class: "month", "aria-label": fmt(cursor, { month: "long", year: "numeric" }) },
       h("div", { class: "month-head" },
         h("h2", {}, fmt(cursor, { month: "long", year: "numeric" })),
-        h("p", { class: "sub" }, `${solved} of ${released.length * LEVELS.length} solved`)),
+        h("p", { class: "sub" }, `${solved} of ${released.reduce((sum, d) => sum + dailyLevels(config, d).length, 0)} solved`)),
       h("div", { class: "week weekdays", "aria-hidden": "true" },
         ["S", "M", "T", "W", "T", "F", "S"].map((d) => h("span", {}, d))),
       h("ol", { class: "week" },
@@ -519,6 +522,9 @@ async function showGame(kind, n, level) {
         render(topbar("meaning ladder"), h("p", { class: "boot" }, `That game isn't out yet. It unlocks on ${longDate(date)}.`));
         return;
       }
+      // Old links name a level the day no longer has (one level a day since oneLevelFrom).
+      const levels = dailyLevels(config, date);
+      if (!levels.includes(level)) return location.replace(`#/game/${n}/${levels[0]}`);
       saveKey = `game:${date}:${level}`;
       // A saved game keeps its own puzzle, so a refresh can never swap it.
       state = store.get(saveKey);
@@ -577,10 +583,11 @@ function gameMenu(items) {
 }
 
 // Easy | Medium | Hard; solved daily levels carry their medal. Rebuilt on
-// every update, so a medal appears the moment you win.
-function renderLevelSwitcher(el, { daily, date, level, href }) {
+// every update, so a medal appears the moment you win. Hidden for one level.
+function renderLevelSwitcher(el, { daily, date, level, levels, href }) {
   const results = daily ? getResults() : {};
-  el.replaceChildren(...LEVELS.map((lv) => {
+  el.hidden = levels.length < 2;
+  el.replaceChildren(...levels.map((lv) => {
     const r = results[resultKey(date, lv)];
     const medal = r?.status === "won" ? resultMedal(r) : null;
     return h("a", { class: `level-btn${lv === level ? " current" : ""}`, href: href(lv),
@@ -832,7 +839,7 @@ function gameView(ladder, state, saveKey, date) {
     const k = rungNow();
     status.textContent = `Par ${puzzle.par} · Moves ${state.moves}`;
     form.hidden = feedback.hidden = actions.hidden = !playing;
-    renderLevelSwitcher(switcher, { daily, date, level, href: levelHref });
+    renderLevelSwitcher(switcher, { daily, date, level, levels: daily ? dailyLevels(ladder.config, date) : LEVELS, href: levelHref });
     renderClue(playing);
     ladderEl.replaceChildren(...rows());
     renderTried(k, playing);
@@ -853,7 +860,7 @@ function gameView(ladder, state, saveKey, date) {
     const moves = state.moves;
     const medal = won ? medalFor(moves, puzzle.par) : null;
     const toast = h("p", { class: "toast", role: "status" });
-    const next = daily ? nextLevel(date, getResults(), level) : null;
+    const next = daily ? nextLevel(ladder.config, date, getResults(), level) : null;
     win.replaceChildren(...[ // .filter(Boolean): replaceChildren(null) would print "null"
       medalBadge(won ? medal.id : "gaveUp", "lg"),
       h("h2", {}, won ? (medal.id === "finished" ? "You made it!" : `${medal.label}!`) : "Here's one way up"),

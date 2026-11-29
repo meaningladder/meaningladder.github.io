@@ -4,7 +4,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
-import { puzzleFile } from "../../js/seeded.js";
+import { dailyLevels, puzzleFile } from "../../js/seeded.js";
 import { bfsAll, bfsRouteStats, bfsRoutes, candidatePool, closerFits, closerFirstMoves, cutNeighbors, dropSteps, excludedWords, twoWayNeighbors, fnv1a32, gameNumber, inDegrees, INFORMATIVE, levelBand, linkedFrom, linkedSteps, mulberry32, relKey, rulesFor, seedBase, seededLinkedPuzzle } from "../../js/seeded.js";
 
 const root = fileURLToPath(new URL("../../", import.meta.url));
@@ -201,4 +201,14 @@ test("an open game saved on Nov 13 or 14 keeps the top-10 two-way steps it was m
     }
   }
   assert.ok(checked > 0);
+});
+
+test("dailyLevels: three ladders before oneLevelFrom, then one, rotating easy, medium, hard", () => {
+  const config = JSON.parse(readFileSync(`${root}puzzle_config.json`, "utf8"));
+  assert.deepEqual(dailyLevels(config, "2026-11-29"), ["easy", "medium", "hard"]);
+  assert.deepEqual(dailyLevels(config, "2026-11-30"), ["easy"]);
+  assert.deepEqual(dailyLevels(config, "2026-12-01"), ["medium"]);
+  assert.deepEqual(dailyLevels(config, "2026-12-02"), ["hard"]);
+  assert.deepEqual(dailyLevels(config, "2026-12-03"), ["easy"]);
+  assert.deepEqual(dailyLevels({}, "2030-01-01"), ["easy", "medium", "hard"]);
 });

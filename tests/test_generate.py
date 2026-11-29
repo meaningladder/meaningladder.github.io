@@ -310,3 +310,13 @@ def test_prompt_brackets_only_clean_clues_never_the_last_hop(ladder_linked):
 @pytest.fixture(scope="module")
 def ladder_linked():
     return load_ladder(date_str="2026-11-27")
+
+
+def test_cli_writes_only_the_days_rotating_level(tmp_path, capsys):
+    from generate_puzzle import main
+
+    main(["--date", "2026-12-01", "--no-ai", "--out", str(tmp_path)])  # a Medium day
+    assert [p.name for p in tmp_path.iterdir()] == ["2026-12-01-medium.json"]
+    main(["--date", "2026-12-02", "--level", "easy", "--no-ai", "--out", str(tmp_path)])  # a Hard day
+    assert "not that day's level" in capsys.readouterr().out
+    assert [p.name for p in tmp_path.iterdir()] == ["2026-12-01-medium.json"]

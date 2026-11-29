@@ -9,8 +9,11 @@ steps. Every rung gives you a clue for the next word.
 ocean → wave → signal → network → computer
 ```
 
-Every day has **three ladders: Easy, Medium and Hard**. Solving any of them
-keeps your streak alive. Unlimited mode has the same three levels. Puzzle files
+Since **2026-11-30 every day has one ladder**, and its level rotates Easy,
+Medium, Hard by day (`oneLevelFrom` in `puzzle_config.json`; `daily_levels` in
+`scripts/ladder_core.py`, `dailyLevels` in `js/seeded.js`). Nov 1-29 keep their
+three ladders each. Solving the day's ladder keeps your streak alive. Unlimited
+mode still lets you pick any of the three levels. Puzzle files
 are `puzzles/YYYY-MM-DD-<level>.json` (`puzzle_filename` in
 `scripts/generate_puzzle.py`, `puzzleFile` in `js/seeded.js`).
 

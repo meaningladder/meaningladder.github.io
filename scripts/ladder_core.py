@@ -14,7 +14,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 MASK32 = 0xFFFFFFFF
-LEVELS = ("easy", "medium", "hard")  # every day has one puzzle per level
+LEVELS = ("easy", "medium", "hard")  # a day's levels: see daily_levels
 LINKED_GIVE_UP = 300  # start words seeded_linked_puzzle tries before failing loudly
 
 
@@ -75,6 +75,16 @@ def rules_for(config: dict, date_str: str | None) -> dict:
     merged = {k: v for k, v in config.items() if k != "rules"}
     merged.update(era)
     return merged
+
+
+def daily_levels(config: dict, date_str: str) -> list[str]:
+    """A daily game's levels. Before config["oneLevelFrom"] every day had all
+    three; from then on one, rotating easy, medium, hard. JS twin: dailyLevels."""
+    start = config.get("oneLevelFrom")
+    if not start or date_str < start:
+        return list(LEVELS)
+    days = (date.fromisoformat(date_str) - date.fromisoformat(start)).days
+    return [LEVELS[days % len(LEVELS)]]
 
 
 def excluded_words(exclude_file: dict) -> set[str]:
