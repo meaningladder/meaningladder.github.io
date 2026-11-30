@@ -1,0 +1,23 @@
+{
+  "date": "2026-12-01",
+  "gameNumber": 31,
+  "level": "hard",
+  "start": "lotus",
+  "goal": "bear",
+  "par": 5,
+  "theme": "Daily ladder",
+  "teaser": "",
+  "source": "seeded",
+  "graphVersion": 1,
+  "stepLimit": 10,
+  "twoWay": true,
+  "route": [
+    "lotus",
+    "jaguar",
+    "panther",
+    "leopard",
+    "lion",
+    "bear"
+  ],
+  "reasons": []
+}

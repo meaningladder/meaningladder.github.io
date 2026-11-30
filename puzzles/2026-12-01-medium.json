@@ -1,0 +1,22 @@
+{
+  "date": "2026-12-01",
+  "gameNumber": 31,
+  "level": "medium",
+  "start": "punk",
+  "goal": "photographer",
+  "par": 4,
+  "theme": "Daily ladder",
+  "teaser": "",
+  "source": "seeded",
+  "graphVersion": 1,
+  "stepLimit": 10,
+  "twoWay": true,
+  "route": [
+    "punk",
+    "rocker",
+    "musician",
+    "artist",
+    "photographer"
+  ],
+  "reasons": []
+}
