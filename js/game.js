@@ -143,7 +143,7 @@ function showHelp() {
   openDialog("How to play", h("div", {},
     h("ol", { class: "rules" },
       h("li", {}, "Get from the ", h("b", {}, "start"), " word to the ", h("b", {}, "goal"), ", one rung at a time."),
-      h("li", {}, "Each rung shows a ", h("b", {}, "clue"), " for the next word, like “A kind of dog” or “5 letters, starts with T”. A word counts if it fits the clue and gets you one rung closer to the goal. Its plural counts too."),
+      h("li", {}, "Each rung shows a ", h("b", {}, "clue"), " for the next word, like “A kind of dog” or “5 letters, starts with T”. A word counts if it fits the clue and gets you one rung closer to the goal. Its plural counts too. A word that fits the clue but isn't closer still counts: you swap onto it, for one move."),
       h("li", {}, "A wrong word costs a ", h("b", {}, "move"), ". Typos and repeats are free."),
       h("li", {}, "A ", h("b", {}, "hint"), " shows a letter of the next word (never the first) for one move; the last hint plays the word. Every word and hint is a move: finish in ",
         h("b", {}, "par"), " for gold.")),
@@ -706,9 +706,14 @@ function gameView(ladder, state, saveKey, date) {
     if (state.status !== "playing") return;
     const k = rungNow();
     const { planned } = linkedRung(game, state);
+    const old = state.path[k];
     const res = linkedSubmit(game, state, input.value);
     error = note = missed = null;
-    if (res.ok) {
+    if (res.swap) { // same rung, new word (rows animates rung justSolved + 1)
+      note = `${res.word} counts! It's on the same rung as ${old}, so you swap onto it. New clue below.`;
+      justSolved = k - 1;
+      input.value = "";
+    } else if (res.ok) {
       note = res.note ?? null;
       justSolved = k;
       input.value = "";
@@ -796,7 +801,7 @@ function gameView(ladder, state, saveKey, date) {
         srOnly(`Rung ${k}${next ? ", your next word" : ""}: `), h("span", { "aria-hidden": "true" }, "?")));
     }
     out.push(stair(h("li", { class: "bar passed" }, srOnly("Rung 0, the start: "),
-      h("span", {}, puzzle.start, h("span", { class: "tag" }, "start"))), 0));
+      h("span", {}, shown[0], h("span", { class: "tag" }, "start"))), 0)); // a swap can replace the start word
     justSolved = -1;
     return out;
   }
