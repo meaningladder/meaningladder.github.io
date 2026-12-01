@@ -128,6 +128,46 @@ test("a repeat miss, a typo and an unknown word are free", () => {
   assert.deepEqual(s.rungs[0].misses.map((m) => m.word), ["tank"]);
 });
 
+// The same map plus words that are only among jeep's/truck's closest 30
+// (fullNeighbors), not their closest 10: suv (jeep IsA suv, same height as
+// jeep), boat (jeep IsA boat, farther), tundra (6 letters, t, same height as truck).
+const wideWords = [...words, "suv", "boat", "tundra"];
+const W = Object.fromEntries(wideWords.map((w, i) => [w, i]));
+const wideNb = [...nb.map((row) => [...row]), [W.truck], [W.jeep], [W.tanker]];
+const full = wideNb.map((row) => [...row]);
+full[W.jeep].push(W.suv, W.boat);
+full[W.truck].push(W.tundra);
+const wideRelated = new Map([...related,
+  [relKey(W.jeep, W.suv), { rel: "IsA", from: W.jeep }],
+  [relKey(W.jeep, W.boat), { rel: "IsA", from: W.jeep }]]);
+const wideTiny = { words: wideWords, index: new Map(wideWords.map((w, i) => [w, i])), neighbors: wideNb,
+  fullNeighbors: full, related: wideRelated };
+
+test("a clue-fitting word at the same height swaps in for one move", () => {
+  const g = linkedGame(wideTiny, puzzle), s = linkedStart(puzzle);
+  const res = linkedSubmit(g, s, "suv");
+  assert.deepEqual([res.ok, res.swap, res.word], [true, true, "suv"]);
+  assert.deepEqual([s.path, s.moves, s.rungs[0].swappedFrom], [["suv"], 1, ["jeep"]]);
+  assert.equal(linkedRung(g, s).cur, W.suv);
+  assert.ok(linkedSubmit(g, s, "jeep").error); // swapped away from: free, no loop
+  assert.equal(s.moves, 1);
+});
+
+test("a clue-fitting word that can't be used is free and says it fits", () => {
+  const g = linkedGame(wideTiny, puzzle), s = linkedStart(puzzle);
+  const res = linkedSubmit(g, s, "boat"); // fits, but farther from the goal
+  assert.equal(res.fits, true);
+  assert.match(res.error, /fits the clue/);
+  assert.equal(s.moves, 0);
+});
+
+test("a letters rung never swaps: a same-height word with the right letters is wrong", () => {
+  const g = linkedGame(wideTiny, puzzle), s = linkedStart(puzzle);
+  linkedSubmit(g, s, "truck");
+  assert.equal(linkedSubmit(g, s, "tundra").wrong, true);
+  assert.deepEqual([s.path, s.moves], [["jeep", "truck"], 2]);
+});
+
 test("a typo never gets the planned word as its suggestion", () => {
   const res = linkedGuess(tiny, related, game().dist, ["jeep"], "truk", "port", I.truck, []);
   assert.equal(res.ok, false);

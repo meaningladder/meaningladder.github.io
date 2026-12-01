@@ -1,6 +1,6 @@
 // Pure game rules. No DOM, no fetch, no localStorage, so Node can test
 // every function here (tests/js/logic.test.mjs).
-import { INFORMATIVE, fnv1a32, mulberry32, relKey } from "./seeded.js";
+import { INFORMATIVE, dropSteps, fnv1a32, mulberry32, relKey, twoWayNeighbors } from "./seeded.js";
 
 // ------------------------------------------------------------ graph helpers
 // Reverse adjacency in "CSR" form: one flat array of edges plus an offsets
@@ -121,17 +121,29 @@ function fitsClue(ladder, related, cur, clue, v) {
 // Typos, unknown words, words already on the ladder and repeat misses are
 // free and say why; any other real word that doesn't count is `wrong` (a move).
 // A typo is never answered with the planned word: only hints give letters away.
-export function linkedGuess(ladder, related, dist, path, typed, goal, planned, misses = []) {
+// On a link rung, `wide` (each word's closest 30) widens what counts: a fitting
+// word one rung closer climbs, one at the same height swaps in (`swap`), and
+// any other fitting word is free (`fits`). Letters rungs keep the closest 10.
+// `avoid`: words swapped away from on this rung, never taken back.
+export function linkedGuess(ladder, related, dist, path, typed, goal, planned, misses = [], wide = null, avoid = []) {
   const word = normalize(typed);
   if (!word) return { ok: false, error: "Type a word first." };
   if (!/^[a-z]+$/.test(word)) return { ok: false, error: "Letters only, please." };
   const cur = ladder.index.get(path[path.length - 1]);
   const clue = rungClue(ladder, related, cur, planned);
-  const fits = ladder.neighbors[cur].filter((v) => dist[v] === dist[cur] - 1 && fitsClue(ladder, related, cur, clue, v))
-    .map((v) => ladder.words[v]);
+  const pool = (clue.kind === "link" && wide ? wide[cur] : ladder.neighbors[cur])
+    .filter((v) => fitsClue(ladder, related, cur, clue, v) && !path.includes(ladder.words[v]) && !avoid.includes(ladder.words[v]));
+  const fits = pool.filter((v) => dist[v] === dist[cur] - 1).map((v) => ladder.words[v]);
+  const sideways = clue.kind === "link" ? pool.filter((v) => dist[v] === dist[cur]).map((v) => ladder.words[v]) : [];
   if (fits.includes(word)) return { ok: true, word };
+  if (sideways.includes(word)) return { ok: true, word, swap: true };
   const form = fits.find((w) => pluralPair(word, w));
   if (form) return { ok: true, word: form, note: `Counted as ${form}.` };
+  const sideForm = sideways.find((w) => pluralPair(word, w));
+  if (sideForm) return { ok: true, word: sideForm, swap: true };
+  if (pool.some((v) => ladder.words[v] === word || pluralPair(word, ladder.words[v]))) {
+    return { ok: false, fits: true, error: `${word} fits the clue, but it won't get you up the ladder from here. Try another.` };
+  }
   if (!ladder.index.has(word)) {
     const suggestion = didYouMean(ladder, path, word, ladder.words[planned]);
     if (suggestion) return { ok: false, error: `Did you mean ${suggestion}?`, suggestion };
@@ -139,6 +151,7 @@ export function linkedGuess(ladder, related, dist, path, typed, goal, planned, m
     return { ok: false, error: `${word} isn't in our ${size}-word list. Try a more common word.` };
   }
   if (path.includes(word) || word === goal) return { ok: false, error: `${word} is already on the ladder.` };
+  if (avoid.includes(word)) return { ok: false, error: `You swapped away from ${word}. Try another.` };
   if (misses.includes(word)) return { ok: false, error: `Already tried ${word}.` };
   return { ok: false, wrong: true, word };
 }
@@ -149,13 +162,25 @@ export function linkedGame(ladder, puzzle) {
   const goal = ladder.index.get(puzzle.goal);
   const dist = distancesToGoal(ladder.reverse ?? buildReverse(ladder.neighbors), ladder.words.length, goal);
   return {
-    ladder, related: ladder.related, dist,
+    ladder, related: ladder.related, dist, wide: wideNeighbors(ladder),
     toGoal: linkedToGoal(ladder.neighbors, ladder.related, dist, goal),
     route: checkedRoute(puzzle.route, puzzle, ladder, dist),
   };
 }
 
-// state.rungs[k]: the wrong words and hints at path word k.
+// Each word's closest 30 (two-way, removed words left out), for link-rung
+// guesses. Cached on the ladder view; null for maps without the full lists.
+function wideNeighbors(ladder) {
+  if (!ladder.fullNeighbors) return null;
+  if (!ladder.wide30) {
+    const gone = new Set([...(ladder.removed ?? [])].map((w) => ladder.index.get(w)).filter((i) => i !== undefined));
+    ladder.wide30 = dropSteps(twoWayNeighbors(ladder.fullNeighbors, 30), gone);
+  }
+  return ladder.wide30;
+}
+
+// state.rungs[k]: the wrong words and hints at path word k; swappedFrom
+// lists the words swapped away from on that rung.
 export const linkedStart = (puzzle) => ({
   mode: "linked", puzzle, path: [puzzle.start], moves: 0, hints: 0, status: "playing", rungs: [],
 });
@@ -204,8 +229,14 @@ function linkedPlay(game, state, word) {
 export function linkedSubmit(game, state, typed) {
   const { planned, r } = linkedRung(game, state);
   const res = linkedGuess(game.ladder, game.related, game.dist, state.path, typed,
-    state.puzzle.goal, planned, r.misses.map((m) => m.word));
+    state.puzzle.goal, planned, r.misses.map((m) => m.word), game.wide, r.swappedFrom ?? []);
   if (res.ok || res.wrong) state.moves++;
+  if (res.swap) { // same rung, new word: its clue, misses and hints start fresh
+    const k = state.path.length - 1;
+    state.rungs[k] = { misses: [], hints: 0, swappedFrom: [...(r.swappedFrom ?? []), state.path[k]] };
+    state.path[k] = res.word;
+    return res;
+  }
   if (res.wrong) r.misses.push({ word: res.word, rank: null }); // the caller fills in rank
   if (res.ok) linkedPlay(game, state, res.word);
   return res;
@@ -354,7 +385,7 @@ export function shareSquares({ path, rungs, status }) {
   const sq = path.slice(1).map((_, k) => {
     if (k === path.length - 2 && status === "won") return "✅";
     const r = rungs[k];
-    return !r ? "🟩" : r.revealed ? "⬜" : r.misses.length || r.hints ? "🟨" : "🟩";
+    return !r ? "🟩" : r.revealed ? "⬜" : r.misses.length || r.hints || r.swappedFrom?.length ? "🟨" : "🟩";
   });
   const r = rungs[path.length - 1]; // the unfinished rung
   if (status === "gaveUp" && r && (r.misses.length || r.hints)) sq.push("⬜");
