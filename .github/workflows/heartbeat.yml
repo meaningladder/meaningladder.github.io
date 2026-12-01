@@ -24,12 +24,16 @@ jobs:
           site="https://meaningladder.github.io"
           day=$(date -u -d tomorrow +%F)
           failed=0
+          found=0
+          # One level a day since 2026-12-02 (daily_levels in scripts/ladder_core.py),
+          # so any one of the three files being live is enough.
           for level in easy medium hard; do
             # puzzles/<day>-<level>.json (scripts/generate_puzzle.py puzzle_filename)
             url="$site/puzzles/$day-$level.json"
             code=$(curl -s -o /dev/null -w '%{http_code}' --retry 3 --retry-delay 20 "$url")
-            if [ "$code" = "200" ]; then echo "ok   $url"; else echo "::error::$url returned $code"; failed=1; fi
+            if [ "$code" = "200" ]; then echo "ok   $url"; found=1; else echo "--   $url returned $code"; fi
           done
+          [ "$found" = 1 ] || { echo "::error::no puzzle live for $day"; failed=1; }
           code=$(curl -s -o /dev/null -w '%{http_code}' "$site/")
           [ "$code" = "200" ] && echo "ok   $site/ is up" || { echo "::error::$site/ returned $code"; failed=1; }
           exit $failed

@@ -21,6 +21,7 @@ from ladder_core import (
     ROOT,
     Ladder,
     LEVELS,
+    daily_levels,
     game_number,
     level_band,
     load_ladder,
@@ -149,7 +150,7 @@ def main(argv=None) -> int:
     ap.add_argument("--ahead", type=int, default=1,
                     help="generate today (UTC) through today+N; existing files are "
                          "skipped (ignored with --date)")
-    ap.add_argument("--level", choices=LEVELS, help="only this level (default: all three)")
+    ap.add_argument("--level", choices=LEVELS, help="only this level (default: the day's levels)")
     ap.add_argument("--no-ai", action="store_true", help="skip OpenAI, use the seeded pick")
     ap.add_argument("--dry-run", action="store_true", help="print, don't write files")
     ap.add_argument("--out", type=Path, default=PUZZLES, help=argparse.SUPPRESS)
@@ -161,11 +162,15 @@ def main(argv=None) -> int:
     launch = parse_date(ladder.config["launchDate"])
     now = datetime.now(timezone.utc)
     made: list[dict] = []
-    levels = [args.level] if args.level else list(LEVELS)
     for day in target_dates(args, now):
         if day < launch:
             print(f"{day}: before launch ({launch}), skipping")
             continue
+        levels = daily_levels(ladder.config, day.isoformat())
+        if args.level:
+            if args.level not in levels:
+                print(f"{day} {args.level}: not that day's level ({', '.join(levels)}), skipping")
+            levels = [lv for lv in levels if lv == args.level]
         for level in levels:
             path = args.out / puzzle_filename(day.isoformat(), level)
             if path.exists():

@@ -3,7 +3,7 @@
 // If you change one side, change the other, then run both test suites:
 //   python scripts/make_fixtures.py && pytest -q && node --test tests/js/
 
-export const LEVELS = ["easy", "medium", "hard"]; // every day has one puzzle per level
+export const LEVELS = ["easy", "medium", "hard"]; // a day's levels: see dailyLevels
 const LINKED_GIVE_UP = 300; // start words seededLinkedPuzzle tries (Python: LINKED_GIVE_UP)
 
 // ------------------------------------------------------------ seeded randomness
@@ -107,6 +107,14 @@ function popcount(m) {
 function utcMs(dateStr) {
   const [y, m, d] = dateStr.split("-").map(Number);
   return Date.UTC(y, m - 1, d);
+}
+
+// A daily game's levels. Python twin: daily_levels. Before config.oneLevelFrom
+// every day had all three; from then on one, rotating easy, medium, hard.
+export function dailyLevels(config, dateStr) {
+  if (!config.oneLevelFrom || dateStr < config.oneLevelFrom) return LEVELS;
+  const days = Math.round((utcMs(dateStr) - utcMs(config.oneLevelFrom)) / 86400000);
+  return [LEVELS[days % LEVELS.length]];
 }
 
 export function gameNumber(dateStr, launchDateStr) {
