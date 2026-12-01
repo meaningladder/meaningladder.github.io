@@ -1,0 +1,23 @@
+{
+  "date": "2026-11-30",
+  "gameNumber": 30,
+  "level": "hard",
+  "start": "glove",
+  "goal": "ferry",
+  "par": 5,
+  "theme": "Daily ladder",
+  "teaser": "",
+  "source": "seeded",
+  "graphVersion": 1,
+  "stepLimit": 10,
+  "twoWay": true,
+  "route": [
+    "glove",
+    "bronco",
+    "jeep",
+    "car",
+    "bus",
+    "ferry"
+  ],
+  "reasons": []
+}

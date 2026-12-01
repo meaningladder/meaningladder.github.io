@@ -1,0 +1,21 @@
+{
+  "date": "2026-11-30",
+  "gameNumber": 30,
+  "level": "easy",
+  "start": "classroom",
+  "goal": "freshman",
+  "par": 3,
+  "theme": "Daily ladder",
+  "teaser": "",
+  "source": "seeded",
+  "graphVersion": 1,
+  "stepLimit": 10,
+  "twoWay": true,
+  "route": [
+    "classroom",
+    "school",
+    "college",
+    "freshman"
+  ],
+  "reasons": []
+}

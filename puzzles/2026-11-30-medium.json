@@ -1,0 +1,22 @@
+{
+  "date": "2026-11-30",
+  "gameNumber": 30,
+  "level": "medium",
+  "start": "screen",
+  "goal": "landscape",
+  "par": 4,
+  "theme": "Daily ladder",
+  "teaser": "",
+  "source": "seeded",
+  "graphVersion": 1,
+  "stepLimit": 10,
+  "twoWay": true,
+  "route": [
+    "screen",
+    "display",
+    "exhibit",
+    "paintings",
+    "landscape"
+  ],
+  "reasons": []
+}
