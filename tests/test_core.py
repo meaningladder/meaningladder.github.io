@@ -619,7 +619,7 @@ def test_load_relations_v2_roundtrips_pairs():
 def test_daily_levels_rotate_from_one_level_from():
     from ladder_core import ROOT, daily_levels
     cfg = json.loads((ROOT / "puzzle_config.json").read_text())
-    assert daily_levels(cfg, "2026-11-29") == ["easy", "medium", "hard"]
-    assert [daily_levels(cfg, d) for d in ("2026-11-30", "2026-12-01", "2026-12-02", "2026-12-03")] == [
+    assert daily_levels(cfg, "2026-12-01") == ["easy", "medium", "hard"]
+    assert [daily_levels(cfg, d) for d in ("2026-12-02", "2026-12-03", "2026-12-04", "2026-12-05")] == [
         ["easy"], ["medium"], ["hard"], ["easy"]]
     assert daily_levels({}, "2030-01-01") == ["easy", "medium", "hard"]

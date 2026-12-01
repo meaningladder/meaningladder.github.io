@@ -9,9 +9,9 @@ steps. Every rung gives you a clue for the next word.
 ocean → wave → signal → network → computer
 ```
 
-Since **2026-11-30 every day has one ladder**, and its level rotates Easy,
+Since **2026-12-02 every day has one ladder**, and its level rotates Easy,
 Medium, Hard by day (`oneLevelFrom` in `puzzle_config.json`; `daily_levels` in
-`scripts/ladder_core.py`, `dailyLevels` in `js/seeded.js`). Nov 1-29 keep their
+`scripts/ladder_core.py`, `dailyLevels` in `js/seeded.js`). Nov 1 to Dec 1 keep their
 three ladders each. Solving the day's ladder keeps your streak alive. Unlimited
 mode still lets you pick any of the three levels. Puzzle files
 are `puzzles/YYYY-MM-DD-<level>.json` (`puzzle_filename` in
