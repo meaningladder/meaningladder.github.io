@@ -1,0 +1,27 @@
+{
+  "date": "2026-12-03",
+  "gameNumber": 33,
+  "level": "medium",
+  "start": "pool",
+  "goal": "chocolate",
+  "par": 4,
+  "theme": "Splashes to sweets",
+  "teaser": "A splashy start takes a savory detour before landing in dessert.",
+  "source": "ai",
+  "graphVersion": 1,
+  "stepLimit": 10,
+  "twoWay": true,
+  "route": [
+    "pool",
+    "water",
+    "salt",
+    "butter",
+    "chocolate"
+  ],
+  "reasons": [
+    "A pool holds water.",
+    "Salt dissolves in water.",
+    "Butter is often made with salt.",
+    "Butter and chocolate are often combined in baking."
+  ]
+}

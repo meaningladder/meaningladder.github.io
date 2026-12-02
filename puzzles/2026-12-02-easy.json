@@ -1,0 +1,21 @@
+{
+  "date": "2026-12-02",
+  "gameNumber": 32,
+  "level": "easy",
+  "start": "boy",
+  "goal": "buddy",
+  "par": 3,
+  "theme": "Daily ladder",
+  "teaser": "",
+  "source": "seeded",
+  "graphVersion": 1,
+  "stepLimit": 10,
+  "twoWay": true,
+  "route": [
+    "boy",
+    "man",
+    "guy",
+    "buddy"
+  ],
+  "reasons": []
+}
