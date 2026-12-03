@@ -4,7 +4,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
-import { dailyLevels, puzzleFile } from "../../js/seeded.js";
+import { dailyLevels, dropLinks, puzzleFile } from "../../js/seeded.js";
 import { bfsAll, bfsRouteStats, bfsRoutes, candidatePool, closerFits, closerFirstMoves, cutNeighbors, dropSteps, excludedWords, twoWayNeighbors, fnv1a32, gameNumber, inDegrees, INFORMATIVE, levelBand, linkedFrom, linkedSteps, mulberry32, relKey, rulesFor, seedBase, seededLinkedPuzzle } from "../../js/seeded.js";
 
 const root = fileURLToPath(new URL("../../", import.meta.url));
@@ -94,6 +94,8 @@ function liveLadder(dateStr) {
   for (let i = 0; i < n; i++) {
     if (INFORMATIVE.has(relHead.relations[relBin[4 * n + i]])) linked.add(relKey(relBin.readUInt16LE(4 * i), relBin.readUInt16LE(4 * i + 2)));
   }
+  // config "badLinks": like js/data.js (dropLinks), those pairs never count.
+  for (const [a, b] of config.badLinks ? readJson(config.badLinks).pairs : []) linked.delete(relKey(index.get(a), index.get(b)));
   return { config, ladder: { words: graph.words, index, neighbors, candidates: candidatePool(candidates, excluded), config: rules, linked } };
 }
 const live = liveLadder(null);
@@ -211,4 +213,12 @@ test("dailyLevels: three ladders before oneLevelFrom, then one, rotating easy, m
   assert.deepEqual(dailyLevels(config, "2026-12-04"), ["hard"]);
   assert.deepEqual(dailyLevels(config, "2026-12-05"), ["easy"]);
   assert.deepEqual(dailyLevels({}, "2030-01-01"), ["easy", "medium", "hard"]);
+});
+
+test("dropLinks removes listed word pairs, either order, and ignores unknown words", () => {
+  const index = new Map([["coat", 0], ["wool", 1], ["dog", 2], ["cat", 3]]);
+  const related = new Map([[relKey(0, 1), { rel: "IsA", from: 1 }], [relKey(2, 3), { rel: "IsA", from: 2 }]]);
+  const out = dropLinks(related, index, [["wool", "coat"], ["nope", "dog"]]);
+  assert.deepEqual([...out.keys()], [relKey(2, 3)]);
+  assert.equal(related.size, 2); // the input map is untouched
 });

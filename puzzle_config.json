@@ -8,6 +8,7 @@
   "promptSampleSize": 150,
   "aiRounds": 5,
   "removedSteps": "data/removed_steps.json",
+  "badLinks": "data/bad_links.json",
   "rules": [
     {
       "from": "2026-11-01",

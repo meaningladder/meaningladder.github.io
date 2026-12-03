@@ -201,9 +201,13 @@ def load_ladder(root: Path = ROOT, config: dict | None = None,
     cands = json.loads((root / "data" / f"candidates_v{v}.json").read_text(encoding="utf-8"))
     words = graph["words"]
     related = load_relations(root, config.get("relations", v))
+    index = {w: i for i, w in enumerate(words)}
+    if config.get("badLinks"):
+        bad = json.loads((root / config["badLinks"]).read_text(encoding="utf-8"))["pairs"]
+        related = drop_links(related, index, bad)
     return Ladder(
         words=words,
-        index={w: i for i, w in enumerate(words)},
+        index=index,
         neighbors=graph["neighbors"],
         candidates=cands["words"],
         candidate_set=set(cands["words"]),
@@ -233,9 +237,11 @@ def rel_key(a: int, b: int) -> int:
 
 
 SYMMETRIC = {"Synonym", "SimilarTo", "LocatedNear"}
+# The relations a clue can state in plain English. Left out: RelatedTo (says
+# nothing), and HasSubevent, ReceivesAction, MotivatedByGoal, HasPrerequisite
+# and Desires (no wording reads right for real words). JS twin in js/seeded.js.
 INFORMATIVE = {"IsA", "PartOf", "HasA", "UsedFor", "AtLocation", "MadeOf", "CapableOf", "Causes",
-               "HasPrerequisite", "CreatedBy", "LocatedNear", "ReceivesAction", "HasProperty",
-               "HasSubevent", "Desires", "MotivatedByGoal", "Synonym", "SimilarTo"}  # all but RelatedTo
+               "CreatedBy", "LocatedNear", "HasProperty", "Synonym", "SimilarTo"}
 
 
 def load_relations(root: Path, v: int) -> dict[int, tuple[str, int | None]] | None:
@@ -254,6 +260,16 @@ def load_relations(root: Path, v: int) -> dict[int, tuple[str, int | None]] | No
         d = data[5 * n + i] if meta.get("layout") == "directed" else 2
         out[rel_key(u, w)] = (meta["relations"][data[4 * n + i]], None if d == 2 else (u, w)[d])
     return out
+
+
+def drop_links(related, index: dict[str, int], pairs) -> dict:
+    """`related` without the listed word pairs (either order; unknown words
+    ignored): ConceptNet links that state something false, so their steps get
+    the letters clue. JS twin: dropLinks in js/seeded.js."""
+    if not related or not pairs:
+        return related
+    gone = {rel_key(index[a], index[b]) for a, b in pairs if a in index and b in index}
+    return {k: v for k, v in related.items() if k not in gone}
 
 
 def informative_keys(related) -> frozenset[int] | None:

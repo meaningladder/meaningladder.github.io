@@ -52,7 +52,7 @@
       "stepLimit": 10,
       "gameNumber": 13,
       "start": "surface",
-      "goal": "patch",
+      "goal": "oven",
       "par": 3,
       "routes": 3
     },
@@ -72,9 +72,9 @@
       "stepLimit": 10,
       "gameNumber": 13,
       "start": "gate",
-      "goal": "vault",
+      "goal": "uniform",
       "par": 5,
-      "routes": 12
+      "routes": 8
     },
     {
       "date": "2027-03-14",
@@ -102,9 +102,9 @@
       "stepLimit": 10,
       "gameNumber": 134,
       "start": "president",
-      "goal": "generator",
+      "goal": "freight",
       "par": 5,
-      "routes": 5
+      "routes": 6
     },
     {
       "date": "2028-02-29",

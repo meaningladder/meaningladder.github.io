@@ -173,11 +173,22 @@ export function twoWayNeighbors(full, k) {
 
 // ConceptNet relations between GloVe neighbors (data/relations_vN.*), one
 // key per unordered pair. Python twins: rel_key, linked_steps.
+// The relations a clue can state in plain English. Left out: RelatedTo (says
+// nothing), and HasSubevent, ReceivesAction, MotivatedByGoal, HasPrerequisite
+// and Desires (no wording reads right for real words). Python twin: INFORMATIVE.
 export const INFORMATIVE = new Set(["IsA", "PartOf", "HasA", "UsedFor", "AtLocation", "MadeOf", "CapableOf", "Causes",
-  "HasPrerequisite", "CreatedBy", "LocatedNear", "ReceivesAction", "HasProperty", "HasSubevent", "Desires",
-  "MotivatedByGoal", "Synonym", "SimilarTo"]); // all but RelatedTo
+  "CreatedBy", "LocatedNear", "HasProperty", "Synonym", "SimilarTo"]);
 export const REL_KEY = 65536;
 export const relKey = (a, b) => (a < b ? a * REL_KEY + b : b * REL_KEY + a);
+
+// `related` without the listed word pairs (either order; unknown words
+// ignored): ConceptNet links that state something false, so their steps get
+// the letters clue. Python twin: drop_links.
+export function dropLinks(related, index, pairs) {
+  if (!related || !pairs?.length) return related;
+  const gone = new Set(pairs.filter(([a, b]) => index.has(a) && index.has(b)).map(([a, b]) => relKey(index.get(a), index.get(b))));
+  return new Map([...related].filter(([k]) => !gone.has(k)));
+}
 // The keys of a relations Map (relKey -> {rel, from}) whose relation a clue
 // can explain. Every route rule counts these only. Python twin: informative_keys.
 export const informativeKeys = (related) =>

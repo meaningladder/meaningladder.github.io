@@ -9,6 +9,7 @@ from ladder_core import ROOT, bfs_all, level_band, load_ladder, rel_key
 
 FILES = sorted((ROOT / "puzzles").glob("*.json"))
 PAR = {"easy": 3, "medium": 4, "hard": 5}
+CLUE_CLEANUP = "2026-12-05"  # first day made after data/bad_links.json
 
 
 @pytest.fixture(scope="module")
@@ -25,7 +26,10 @@ def test_published_puzzle(path, ladder):
     route = [day.index[w] for w in p["route"]]
     assert len(route) == p["par"] + 1 and route[0] == day.index[p["start"]] and route[-1] == day.index[p["goal"]]
     shown = sum(rel_key(a, b) in day.linked for a, b in zip(route[:-2], route[1:-1]))  # last step plays itself
-    assert shown >= band["minLinkedSteps"], f"{path.name}: only {shown} link clues shown"
+    # Days made before data/bad_links.json and the smaller INFORMATIVE set may
+    # have lost a link clue to them (approved); newer days keep the full rule.
+    need = band["minLinkedSteps"] if p["date"] >= CLUE_CLEANUP else 1
+    assert shown >= need, f"{path.name}: only {shown} link clues shown"
     to_goal = [bfs_all(day.neighbors, a)[0][route[-1]] for a in route]  # distance from each rung to the goal
     for k, (a, b) in enumerate(zip(route, route[1:])):
         assert b in day.neighbors[a], f"{path.name}: {day.words[a]} to {day.words[b]} is not a legal step"

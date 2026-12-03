@@ -276,3 +276,4 @@ test("avgPointsByLevel counts give-ups as 0", () => {
   }, "2026-11-20");
   assert.deepEqual(s.avgPointsByLevel, { easy: 50, medium: null, hard: null });
 });
+

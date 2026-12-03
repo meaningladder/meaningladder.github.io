@@ -15,20 +15,27 @@ test("every informative relation has a plain dash-free clue", () => {
 });
 
 test("brief examples and RelatedTo", () => {
-  assert.equal(linkClue("AtLocation", false, "roof"), "Something you find at roof");
-  assert.equal(linkClue("AtLocation", true, "roof"), "Where you find roof");
-  assert.equal(linkClue("IsA", true, "dog"), "dog is a kind of this");
+  assert.equal(linkClue("AtLocation", false, "roof"), "Something you find in the roof");
+  assert.equal(linkClue("AtLocation", true, "computer"), "Where you find the computer");
+  assert.equal(linkClue("IsA", true, "garment"), "A broader word for garment");
+  assert.equal(linkClue("IsA", false, "musician"), "A kind of musician");
   assert.equal(linkClue("Synonym", null, "big"), "Means the same as big");
   assert.throws(() => linkClue("RelatedTo", null, "x"));
 });
 
-test("directions state true things", () => {
-  assert.equal(linkClue("ReceivesAction", false, "eat"), "Something you can eat");
-  assert.equal(linkClue("ReceivesAction", true, "cake"), "What you can do to cake");
-  assert.equal(linkClue("HasPrerequisite", false, "food"), "Something that needs food first");
-  assert.equal(linkClue("HasPrerequisite", true, "cook"), "What you need to cook");
-  assert.equal(linkClue("HasSubevent", false, "dance"), "Something during which dance happens");
-  assert.equal(linkClue("HasSubevent", true, "party"), "What happens during party");
-  assert.equal(linkClue("AtLocation", false, "roof"), "Something you find at roof");
-  assert.equal(linkClue("IsA", true, "historian"), "historian is a kind of this");
+test("clues read naturally with real words", () => {
+  assert.equal(linkClue("PartOf", true, "hand"), "The hand is part of this");
+  assert.equal(linkClue("PartOf", false, "arm"), "Part of the arm");
+  assert.equal(linkClue("UsedFor", true, "yacht"), "What you use the yacht for");
+  assert.equal(linkClue("LocatedNear", null, "chair"), "Found near the chair");
+  assert.equal(linkClue("HasA", true, "trees"), "Something trees can have");
+  assert.equal(linkClue("CreatedBy", false, "programmer"), "Something made by a programmer");
+  assert.equal(linkClue("CreatedBy", false, "engineer"), "Something made by an engineer");
+  assert.equal(linkClue("CapableOf", true, "dog"), "What a dog can do");
+});
+
+test("relations no wording reads right are not used for clues", () => {
+  for (const rel of ["HasSubevent", "ReceivesAction", "MotivatedByGoal", "HasPrerequisite", "Desires"]) {
+    assert.equal(INFORMATIVE.has(rel), false, rel);
+  }
 });

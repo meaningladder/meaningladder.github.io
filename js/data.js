@@ -1,6 +1,6 @@
 // Loading data over the network, and saving progress in the browser.
 import { buildReverse, distancesToGoal, guideRoute } from "./logic.js";
-import { DEFAULT_STEP_LIMIT, LEVELS, candidatePool, cutNeighbors, dropSteps, relKey, twoWayNeighbors, excludedWords, gameNumber, inDegrees, informativeKeys, levelBand, puzzleFile, rulesFor, seedBase, seededLinkedPuzzle } from "./seeded.js";
+import { DEFAULT_STEP_LIMIT, LEVELS, candidatePool, dropLinks, cutNeighbors, dropSteps, relKey, twoWayNeighbors, excludedWords, gameNumber, inDegrees, informativeKeys, levelBand, puzzleFile, rulesFor, seedBase, seededLinkedPuzzle } from "./seeded.js";
 
 async function getJson(url) {
   const res = await fetch(url, { cache: "no-cache" }); // revalidate; puzzles appear daily
@@ -61,16 +61,18 @@ export function loadLadder() {
     // not per era, so views stay synchronous; a missing file must fail
     // loudly, since the seeded puzzles depend on the exact pool.
     const excludePaths = [...new Set((config.rules ?? []).map((e) => e.excludeCandidates).filter(Boolean))];
-    const [meta, cands, removedFile, ...excludeFiles] = await Promise.all([
+    const [meta, cands, removedFile, badLinksFile, ...excludeFiles] = await Promise.all([
       getJson(`data/graph_v${v}_wide.json`),
       getJson(`data/candidates_v${v}.json`),
       config.removedSteps ? getJson(config.removedSteps) : null,
+      config.badLinks ? getJson(config.badLinks) : null,
       ...excludePaths.map((p) => getJson(p)),
     ]);
-    const [head, related] = await Promise.all([
+    const [head, allRelated] = await Promise.all([
       getRows(`data/graph_v${v}_wide_head.bin`, meta.count, meta.head),
       loadRelations(config.relations ?? v),
     ]);
+    const related = dropLinks(allRelated, new Map(meta.words.map((w, i) => [w, i])), badLinksFile?.pairs); // config "badLinks"
     const base = {
       words: meta.words,
       index: new Map(meta.words.map((w, i) => [w, i])),

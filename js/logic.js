@@ -1,6 +1,6 @@
 // Pure game rules. No DOM, no fetch, no localStorage, so Node can test
 // every function here (tests/js/logic.test.mjs).
-import { INFORMATIVE, fnv1a32, mulberry32, relKey } from "./seeded.js";
+import { INFORMATIVE, dropSteps, fnv1a32, mulberry32, relKey, twoWayNeighbors } from "./seeded.js";
 
 // ------------------------------------------------------------ graph helpers
 // Reverse adjacency in "CSR" form: one flat array of edges plus an offsets
@@ -121,17 +121,24 @@ function fitsClue(ladder, related, cur, clue, v) {
 // Typos, unknown words, words already on the ladder and repeat misses are
 // free and say why; any other real word that doesn't count is `wrong` (a move).
 // A typo is never answered with the planned word: only hints give letters away.
-export function linkedGuess(ladder, related, dist, path, typed, goal, planned, misses = []) {
+// On a link rung, `wide` (each word's closest 30) widens what counts: a fitting
+// word one rung closer climbs; any other fitting word is free (`fits`).
+// Letters rungs keep the closest 10.
+export function linkedGuess(ladder, related, dist, path, typed, goal, planned, misses = [], wide = null) {
   const word = normalize(typed);
   if (!word) return { ok: false, error: "Type a word first." };
   if (!/^[a-z]+$/.test(word)) return { ok: false, error: "Letters only, please." };
   const cur = ladder.index.get(path[path.length - 1]);
   const clue = rungClue(ladder, related, cur, planned);
-  const fits = ladder.neighbors[cur].filter((v) => dist[v] === dist[cur] - 1 && fitsClue(ladder, related, cur, clue, v))
-    .map((v) => ladder.words[v]);
+  const pool = (clue.kind === "link" && wide ? wide[cur] : ladder.neighbors[cur])
+    .filter((v) => fitsClue(ladder, related, cur, clue, v) && !path.includes(ladder.words[v]));
+  const fits = pool.filter((v) => dist[v] === dist[cur] - 1).map((v) => ladder.words[v]);
   if (fits.includes(word)) return { ok: true, word };
   const form = fits.find((w) => pluralPair(word, w));
   if (form) return { ok: true, word: form, note: `Counted as ${form}.` };
+  if (pool.some((v) => ladder.words[v] === word || pluralPair(word, ladder.words[v]))) {
+    return { ok: false, fits: true, error: `${word} fits the clue, but it won't get you up the ladder from here. Try another.` };
+  }
   if (!ladder.index.has(word)) {
     const suggestion = didYouMean(ladder, path, word, ladder.words[planned]);
     if (suggestion) return { ok: false, error: `Did you mean ${suggestion}?`, suggestion };
@@ -149,10 +156,21 @@ export function linkedGame(ladder, puzzle) {
   const goal = ladder.index.get(puzzle.goal);
   const dist = distancesToGoal(ladder.reverse ?? buildReverse(ladder.neighbors), ladder.words.length, goal);
   return {
-    ladder, related: ladder.related, dist,
+    ladder, related: ladder.related, dist, wide: wideNeighbors(ladder),
     toGoal: linkedToGoal(ladder.neighbors, ladder.related, dist, goal),
     route: checkedRoute(puzzle.route, puzzle, ladder, dist),
   };
+}
+
+// Each word's closest 30 (two-way, removed words left out), for link-rung
+// guesses. Cached on the ladder view; null for maps without the full lists.
+function wideNeighbors(ladder) {
+  if (!ladder.fullNeighbors) return null;
+  if (!ladder.wide30) {
+    const gone = new Set([...(ladder.removed ?? [])].map((w) => ladder.index.get(w)).filter((i) => i !== undefined));
+    ladder.wide30 = dropSteps(twoWayNeighbors(ladder.fullNeighbors, 30), gone);
+  }
+  return ladder.wide30;
 }
 
 // state.rungs[k]: the wrong words and hints at path word k.
@@ -204,7 +222,7 @@ function linkedPlay(game, state, word) {
 export function linkedSubmit(game, state, typed) {
   const { planned, r } = linkedRung(game, state);
   const res = linkedGuess(game.ladder, game.related, game.dist, state.path, typed,
-    state.puzzle.goal, planned, r.misses.map((m) => m.word));
+    state.puzzle.goal, planned, r.misses.map((m) => m.word), game.wide);
   if (res.ok || res.wrong) state.moves++;
   if (res.wrong) r.misses.push({ word: res.word, rank: null }); // the caller fills in rank
   if (res.ok) linkedPlay(game, state, res.word);
@@ -623,25 +641,25 @@ export function feedbackPayload({ kind, text, context = [], website = "", openMs
 
 // Clue for the NEXT word, in terms of `cur`, never naming it. [next REL cur, cur REL next];
 // a single string means symmetric. fromCurrent: true = edge starts at cur, null = symmetric.
+// "a programmer", "an engineer": a rough first-letter rule, fine for clues.
+const an = (c) => `${/^[aeiou]/.test(c) ? "an" : "a"} ${c}`;
+
+// One clue per INFORMATIVE relation, [toward the current word, from it]. The
+// wording was checked against every clue the published puzzles showed.
 const LINK_CLUES = {
-  IsA: [(c) => `A kind of ${c}`, (c) => `${c} is a kind of this`],
-  PartOf: [(c) => `Part of ${c}`, (c) => `${c} is part of this`],
-  HasA: [(c) => `Something that has ${c}`, (c) => `What ${c} has`],
-  UsedFor: [(c) => `Something used for ${c}`, (c) => `What ${c} is used for`],
-  AtLocation: [(c) => `Something you find at ${c}`, (c) => `Where you find ${c}`],
+  IsA: [(c) => `A kind of ${c}`, (c) => `A broader word for ${c}`],
+  PartOf: [(c) => `Part of the ${c}`, (c) => `The ${c} is part of this`],
+  HasA: [(c) => `Something that has ${c}`, (c) => `Something ${c} can have`],
+  UsedFor: [(c) => `Something used for ${c}`, (c) => `What you use the ${c} for`],
+  AtLocation: [(c) => `Something you find in the ${c}`, (c) => `Where you find the ${c}`],
   MadeOf: [(c) => `Something made of ${c}`, (c) => `What ${c} is made of`],
-  CapableOf: [(c) => `Something that can ${c}`, (c) => `What ${c} can do`],
+  CapableOf: [(c) => `Something that can ${c}`, (c) => `What ${an(c)} can do`],
   Causes: [(c) => `Something that causes ${c}`, (c) => `What ${c} causes`],
-  HasPrerequisite: [(c) => `Something that needs ${c} first`, (c) => `What you need to ${c}`],
-  CreatedBy: [(c) => `Something created by ${c}`, (c) => `Who or what creates ${c}`],
-  ReceivesAction: [(c) => `Something you can ${c}`, (c) => `What you can do to ${c}`],
+  CreatedBy: [(c) => `Something made by ${an(c)}`, (c) => `Who or what makes ${c}`],
   HasProperty: [(c) => `Something that is ${c}`, (c) => `What ${c} is like`],
-  HasSubevent: [(c) => `Something during which ${c} happens`, (c) => `What happens during ${c}`],
-  Desires: [(c) => `Something that wants ${c}`, (c) => `What ${c} wants`],
-  MotivatedByGoal: [(c) => `Something you do because of ${c}`, (c) => `Why you ${c}`],
   Synonym: (c) => `Means the same as ${c}`,
   SimilarTo: (c) => `Similar to ${c}`,
-  LocatedNear: (c) => `Found near ${c}`,
+  LocatedNear: (c) => `Found near the ${c}`,
 };
 
 export function linkClue(rel, fromCurrent, cur) {

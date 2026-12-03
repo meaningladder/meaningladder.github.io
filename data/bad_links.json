@@ -1,0 +1,10 @@
+{
+  "about": "ConceptNet links that state something false or confusing. Their steps get the letters clue instead (dropLinks in js/seeded.js, drop_links in scripts/ladder_core.py). Pairs are unordered.",
+  "pairs": [
+    ["coat", "wool"], ["room", "floor"], ["room", "door"], ["coffee", "chocolate"],
+    ["mouse", "cat"], ["yard", "foot"], ["abdomen", "abdominal"], ["clothing", "wardrobe"],
+    ["nanny", "nurse"], ["draw", "tie"], ["girl", "miss"], ["rope", "nylon"],
+    ["brother", "friend"], ["surface", "ground"], ["score", "match"], ["sculpture", "fountain"],
+    ["university", "science"], ["bus", "car"], ["section", "article"]
+  ]
+}

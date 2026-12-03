@@ -508,7 +508,9 @@ def test_relations_file_is_consistent(ladder):
     head = json.loads((ROOT / "data" / "relations_v2.json").read_text(encoding="utf-8"))
     blob = (ROOT / "data" / "relations_v2.bin").read_bytes()
     assert hashlib.sha256(blob).hexdigest() == head["sha256"]
-    assert head["license"] == "CC BY-SA 4.0" and len(ladder.related) == head["count"]
+    bad = json.loads((ROOT / "data" / "bad_links.json").read_text(encoding="utf-8"))["pairs"]
+    # every listed bad pair is a real link, dropped at load
+    assert head["license"] == "CC BY-SA 4.0" and len(ladder.related) == head["count"] - len(bad)
     full = ladder.full_neighbors
     for key in list(ladder.related)[:3000]:
         u, v = divmod(key, REL_KEY)
@@ -623,3 +625,18 @@ def test_daily_levels_rotate_from_one_level_from():
     assert [daily_levels(cfg, d) for d in ("2026-12-02", "2026-12-03", "2026-12-04", "2026-12-05")] == [
         ["easy"], ["medium"], ["hard"], ["easy"]]
     assert daily_levels({}, "2030-01-01") == ["easy", "medium", "hard"]
+
+
+def test_drop_links_and_the_real_bad_links_file():
+    from ladder_core import drop_links, load_ladder, rel_key
+    index = {"coat": 0, "wool": 1, "dog": 2, "cat": 3}
+    related = {rel_key(0, 1): ("IsA", 1), rel_key(2, 3): ("IsA", 2)}
+    assert list(drop_links(related, index, [["wool", "coat"], ["nope", "dog"]])) == [rel_key(2, 3)]
+    lad = load_ladder()
+    assert rel_key(lad.index["coat"], lad.index["wool"]) not in lad.related
+    assert rel_key(lad.index["coffee"], lad.index["chocolate"]) not in lad.related
+
+
+def test_unclear_relations_are_not_informative():
+    from ladder_core import INFORMATIVE
+    assert not INFORMATIVE & {"HasSubevent", "ReceivesAction", "MotivatedByGoal", "HasPrerequisite", "Desires"}
