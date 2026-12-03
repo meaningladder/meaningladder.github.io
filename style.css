@@ -238,6 +238,28 @@ button:disabled { cursor: not-allowed; opacity: var(--disabled); }
 .level-btn.solved { background: var(--near); border-color: transparent; }
 .level-btn.solved span { color: var(--text); }
 .level-btn:active { transform: scale(0.97); }
+/* Today's one ladder: a full-width row, the card's main action. */
+.today-btn {
+  display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 12px;
+  margin-top: 14px; padding: 14px 14px 14px 16px; min-height: 64px;
+  border: 1px solid var(--line); border-radius: var(--r-control);
+  background: var(--surface); color: var(--text); text-decoration: none;
+  transition: transform var(--dur-fast) ease, border-color var(--dur-fast) ease;
+}
+.today-text { display: grid; gap: 2px; min-width: 0; }
+.today-text b { font-size: var(--fs-md); font-weight: 800; letter-spacing: -0.01em; }
+.today-text span { font-size: var(--fs-sm); color: var(--muted); }
+.today-btn .cta {
+  display: inline-flex; align-items: center; min-height: 40px; padding: 0 20px;
+  border: 1px solid transparent; border-radius: var(--r-control);
+  background: var(--accent); color: var(--accent-text); font-weight: 700;
+}
+.today-btn .cta.quiet { background: transparent; color: var(--text); border-color: var(--line); font-weight: 600; font-size: var(--fs-sm); }
+.today-btn .with-badge { font-weight: 700; }
+.today-btn.solved { background: var(--near); border-color: transparent; }
+.today-btn.solved .today-text span { color: var(--text); }
+.today-btn:active { transform: scale(0.98); }
+@media (hover: hover) { .today-btn:hover { border-color: var(--strong); } .today-btn:hover .cta:not(.quiet) { filter: brightness(1.05); } }
 @media (hover: hover) { .level-btn:hover { border-color: var(--strong); } }
 .levels.compact { margin: 0 0 8px; gap: 6px; }
 .levels.compact .level-btn {

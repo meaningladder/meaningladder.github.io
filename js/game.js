@@ -347,6 +347,19 @@ function dayChip(date, config, results, t, { weekdayLabel = false } = {}) {
 }
 
 // ------------------------------------------------------------ home screen
+// Today's one ladder as a full-width row: its status on the left, the action on
+// the right. The level is named only once it's finished.
+function todayRow(n, { level, r, inProgress }) {
+  const medal = r?.status === "won" ? resultMedal(r) : null;
+  const name = r ? `${LEVEL_LABEL[level]} ladder` : "Today's ladder";
+  const sub = medal ? `${scoreOf(r)} moves · ${resultPoints(r)} pts` : r ? "Gave up" : inProgress ? "In progress" : "Not started";
+  const action = medal ? h("span", { class: "with-badge" }, medalBadge(medal.id, "xs"), medal.label)
+    : h("span", { class: `cta${r ? " quiet" : ""}` }, r ? "See route" : inProgress ? "Resume" : "Play");
+  return h("a", { class: `today-btn${medal ? " solved" : ""}`, href: `#/game/${n}`,
+    "aria-label": `${name}: ${medal ? `solved, ${medal.label}, ${sub}` : r ? "gave up, see the route" : inProgress ? "resume" : "play"}` },
+    h("span", { class: "today-text" }, h("b", {}, name), h("span", {}, sub)), action);
+}
+
 async function showHome() {
   document.title = "Meaning Ladder";
   const token = routeToken;
@@ -358,7 +371,7 @@ async function showHome() {
   const results = getResults();
   // A button per daily level today (one since oneLevelFrom): each shows its own status.
   const todayLevels = n && dayLevels(config, t, results);
-  const levelButtons = n && h("div", { class: "levels", role: "group",
+  const levelButtons = n && (todayLevels.length === 1 ? todayRow(n, todayLevels[0]) : h("div", { class: "levels", role: "group",
     "aria-label": todayLevels.length > 1 ? "Today's ladders" : "Today's ladder" },
     todayLevels.map(({ level, r, inProgress }) => {
       const medal = r?.status === "won" ? resultMedal(r) : null;
@@ -368,7 +381,7 @@ async function showHome() {
         "aria-label": `${name} ladder: ${medal ? `solved, ${medal.label}` : status}` },
         h("b", {}, r ? name : "Today"),
         h("span", { class: "with-badge" }, medal ? medalBadge(medal.id, "xs") : null, status));
-    }));
+    })));
 
   // Week strip: Sunday..Saturday of the current week.
   const sunday = addDays(t, -weekdayIndex(t));
