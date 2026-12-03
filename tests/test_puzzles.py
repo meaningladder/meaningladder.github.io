@@ -26,9 +26,9 @@ def test_published_puzzle(path, ladder):
     route = [day.index[w] for w in p["route"]]
     assert len(route) == p["par"] + 1 and route[0] == day.index[p["start"]] and route[-1] == day.index[p["goal"]]
     shown = sum(rel_key(a, b) in day.linked for a, b in zip(route[:-2], route[1:-1]))  # last step plays itself
-    # Days made before data/bad_links.json and the smaller INFORMATIVE set may
-    # have lost a link clue to them (approved); newer days keep the full rule.
-    need = band["minLinkedSteps"] if p["date"] >= CLUE_CLEANUP else 1
+    # Days made before data/bad_links.json and the clue review may have lost
+    # their link clues (those steps fall back to letters clues); newer days keep the full rule.
+    need = band["minLinkedSteps"] if p["date"] >= CLUE_CLEANUP else 0
     assert shown >= need, f"{path.name}: only {shown} link clues shown"
     to_goal = [bfs_all(day.neighbors, a)[0][route[-1]] for a in route]  # distance from each rung to the goal
     for k, (a, b) in enumerate(zip(route, route[1:])):

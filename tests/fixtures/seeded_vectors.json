@@ -62,9 +62,9 @@
       "stepLimit": 10,
       "gameNumber": 13,
       "start": "desk",
-      "goal": "skin",
+      "goal": "salt",
       "par": 4,
-      "routes": 3
+      "routes": 5
     },
     {
       "date": "2026-11-13",
@@ -81,10 +81,10 @@
       "level": "easy",
       "stepLimit": 10,
       "gameNumber": 134,
-      "start": "editorial",
-      "goal": "book",
+      "start": "loading",
+      "goal": "merchant",
       "par": 3,
-      "routes": 15
+      "routes": 8
     },
     {
       "date": "2027-03-14",
@@ -102,9 +102,9 @@
       "stepLimit": 10,
       "gameNumber": 134,
       "start": "president",
-      "goal": "freight",
+      "goal": "field",
       "par": 5,
-      "routes": 6
+      "routes": 27
     },
     {
       "date": "2028-02-29",
