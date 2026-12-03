@@ -302,9 +302,12 @@ function route() {
 }
 
 // A plain day link (old shares, the calendar) opens the first unfinished level.
+// A one-ladder day opens in place, so the URL doesn't name its level.
 async function openDay(n) {
   const config = await loadConfig();
   const date = dateOfGame(n, config);
+  const levels = dailyLevels(config, date);
+  if (levels.length === 1) return showGame("daily", n, levels[0]);
   location.replace(`#/game/${n}/${nextLevel(config, date, getResults()) ?? dailyLevels(config, date)[0]}`);
 }
 
@@ -360,9 +363,10 @@ async function showHome() {
     todayLevels.map(({ level, r, inProgress }) => {
       const medal = r?.status === "won" ? resultMedal(r) : null;
       const status = medal ? `${scoreOf(r)} moves · ${resultPoints(r)} pts` : r?.status === "gaveUp" ? "Gave up" : inProgress ? "Resume" : "Play";
-      return h("a", { class: `level-btn${medal ? " solved" : ""}`, href: `#/game/${n}/${level}`,
-        "aria-label": `${LEVEL_LABEL[level]} ladder: ${medal ? `solved, ${medal.label}` : status}` },
-        h("b", {}, LEVEL_LABEL[level]),
+      const name = r ? LEVEL_LABEL[level] : "Today's"; // the level stays a surprise until finished
+      return h("a", { class: `level-btn${medal ? " solved" : ""}`, href: todayLevels.length === 1 ? `#/game/${n}` : `#/game/${n}/${level}`,
+        "aria-label": `${name} ladder: ${medal ? `solved, ${medal.label}` : status}` },
+        h("b", {}, r ? name : "Today"),
         h("span", { class: "with-badge" }, medal ? medalBadge(medal.id, "xs") : null, status));
     }));
 
@@ -371,7 +375,7 @@ async function showHome() {
   const chips = Array.from({ length: 7 }, (_, i) =>
     h("li", {}, dayChip(addDays(sunday, i), config, results, t, { weekdayLabel: true })));
 
-  const daily = h("section", { class: "card", "aria-labelledby": "daily-title" },
+  const daily = h("section", { class: "card daily-card", "aria-labelledby": "daily-title" },
     h("div", { class: "card-row" },
       h("div", {},
         h("h2", { id: "daily-title" }, n ? `Daily ladder #${n}` : "Daily ladder"),
@@ -656,7 +660,8 @@ function gameView(ladder, state, saveKey, date) {
   const level = puzzle.level ?? "medium";
   const levelLabel = LEVEL_LABEL[level];
   const label = daily ? `#${puzzle.gameNumber} ${levelLabel}` : `unlimited (${level})`;
-  document.title = `${daily ? `#${puzzle.gameNumber} ${levelLabel}` : `Unlimited ${levelLabel}`} · Meaning Ladder`;
+  // Today's level stays a surprise until the ladder is finished.
+  const hideLevel = () => daily && date === today() && state.status === "playing";
   const levelHref = (lv) => (daily ? `#/game/${puzzle.gameNumber}/${lv}` : `#/practice/${lv}`);
   // A daily file's route can come with a reason per step (AI-checked).
   const reasons = game.route && Array.isArray(puzzle.reasons) && puzzle.reasons.length === puzzle.par
@@ -741,7 +746,7 @@ function gameView(ladder, state, saveKey, date) {
   }
 
   function confirmGiveUp() {
-    openDialog("Give up?", h("p", {}, `We'll show you a way up. This ends this ${levelLabel.toLowerCase()} ladder.`),
+    openDialog("Give up?", h("p", {}, `We'll show you a way up. This ends ${hideLevel() ? "today's" : `this ${levelLabel.toLowerCase()}`} ladder.`),
       [["Keep playing", () => input.focus()], ["Give up", () => {
         state.status = "gaveUp";
         if (daily) saveResult(date, state);
@@ -838,6 +843,7 @@ function gameView(ladder, state, saveKey, date) {
     const playing = state.status === "playing";
     const k = rungNow();
     status.textContent = `Par ${puzzle.par} · Moves ${state.moves}`;
+    document.title = `${daily ? `#${puzzle.gameNumber}${hideLevel() ? "" : ` ${levelLabel}`}` : `Unlimited ${levelLabel}`} · Meaning Ladder`;
     form.hidden = feedback.hidden = actions.hidden = !playing;
     renderLevelSwitcher(switcher, { daily, date, level, levels: daily ? dailyLevels(ladder.config, date) : LEVELS, href: levelHref });
     renderClue(playing);
