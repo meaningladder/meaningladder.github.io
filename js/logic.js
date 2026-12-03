@@ -654,25 +654,25 @@ export function feedbackPayload({ kind, text, context = [], website = "", openMs
 
 // Clue for the NEXT word, in terms of `cur`, never naming it. [next REL cur, cur REL next];
 // a single string means symmetric. fromCurrent: true = edge starts at cur, null = symmetric.
+// "a programmer", "an engineer": a rough first-letter rule, fine for clues.
+const an = (c) => `${/^[aeiou]/.test(c) ? "an" : "a"} ${c}`;
+
+// One clue per INFORMATIVE relation, [toward the current word, from it]. The
+// wording was checked against every clue the published puzzles showed.
 const LINK_CLUES = {
-  IsA: [(c) => `A kind of ${c}`, (c) => `${c} is a kind of this`],
-  PartOf: [(c) => `Part of ${c}`, (c) => `${c} is part of this`],
-  HasA: [(c) => `Something that has ${c}`, (c) => `What ${c} has`],
-  UsedFor: [(c) => `Something used for ${c}`, (c) => `What ${c} is used for`],
-  AtLocation: [(c) => `Something you find at ${c}`, (c) => `Where you find ${c}`],
+  IsA: [(c) => `A kind of ${c}`, (c) => `A broader word for ${c}`],
+  PartOf: [(c) => `Part of the ${c}`, (c) => `The ${c} is part of this`],
+  HasA: [(c) => `Something that has ${c}`, (c) => `Something ${c} can have`],
+  UsedFor: [(c) => `Something used for ${c}`, (c) => `What you use the ${c} for`],
+  AtLocation: [(c) => `Something you find in the ${c}`, (c) => `Where you find the ${c}`],
   MadeOf: [(c) => `Something made of ${c}`, (c) => `What ${c} is made of`],
-  CapableOf: [(c) => `Something that can ${c}`, (c) => `What ${c} can do`],
+  CapableOf: [(c) => `Something that can ${c}`, (c) => `What ${an(c)} can do`],
   Causes: [(c) => `Something that causes ${c}`, (c) => `What ${c} causes`],
-  HasPrerequisite: [(c) => `Something that needs ${c} first`, (c) => `What you need to ${c}`],
-  CreatedBy: [(c) => `Something created by ${c}`, (c) => `Who or what creates ${c}`],
-  ReceivesAction: [(c) => `Something you can ${c}`, (c) => `What you can do to ${c}`],
+  CreatedBy: [(c) => `Something made by ${an(c)}`, (c) => `Who or what makes ${c}`],
   HasProperty: [(c) => `Something that is ${c}`, (c) => `What ${c} is like`],
-  HasSubevent: [(c) => `Something during which ${c} happens`, (c) => `What happens during ${c}`],
-  Desires: [(c) => `Something that wants ${c}`, (c) => `What ${c} wants`],
-  MotivatedByGoal: [(c) => `Something you do because of ${c}`, (c) => `Why you ${c}`],
   Synonym: (c) => `Means the same as ${c}`,
   SimilarTo: (c) => `Similar to ${c}`,
-  LocatedNear: (c) => `Found near ${c}`,
+  LocatedNear: (c) => `Found near the ${c}`,
 };
 
 export function linkClue(rel, fromCurrent, cur) {

@@ -74,10 +74,10 @@ test("linkedToGoal counts the most clean links on a shortest path; plannedNext f
 
 test("a link rung shows the link clue the right way round; a rung without one shows letters", () => {
   assert.deepEqual(rungClue(tiny, related, I.jeep, I.truck),
-    { kind: "link", text: "Jeep is a kind of this", rel: "IsA", from: I.jeep });
+    { kind: "link", text: "A broader word for jeep", rel: "IsA", from: I.jeep });
   assert.deepEqual(rungClue(tiny, related, I.truck, I.tanker),
     { kind: "letters", text: "6 letters, starts with T", length: 6, first: "t" });
-  assert.equal(rungClue(tiny, related, I.van, I.tanker).text, "Something you find at van");
+  assert.equal(rungClue(tiny, related, I.van, I.tanker).text, "Something you find in the van");
 });
 
 test("a wrong-direction word is rejected and costs a move", () => {
@@ -95,7 +95,7 @@ test("a fitting off-route word is accepted, and the next clue follows from it", 
   assert.deepEqual([s.path, s.moves], [["jeep", "van"], 1]);
   const rung = linkedRung(g, s);
   assert.equal(rung.planned, I.tanker);
-  assert.equal(rung.clue.text, "Something you find at van");
+  assert.equal(rung.clue.text, "Something you find in the van");
 });
 
 test("on a letters rung, the right length and first letter one rung closer counts; a wrong first letter costs a move", () => {

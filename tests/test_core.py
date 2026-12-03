@@ -623,3 +623,18 @@ def test_daily_levels_rotate_from_one_level_from():
     assert [daily_levels(cfg, d) for d in ("2026-12-02", "2026-12-03", "2026-12-04", "2026-12-05")] == [
         ["easy"], ["medium"], ["hard"], ["easy"]]
     assert daily_levels({}, "2030-01-01") == ["easy", "medium", "hard"]
+
+
+def test_drop_links_and_the_real_bad_links_file():
+    from ladder_core import drop_links, load_ladder, rel_key
+    index = {"coat": 0, "wool": 1, "dog": 2, "cat": 3}
+    related = {rel_key(0, 1): ("IsA", 1), rel_key(2, 3): ("IsA", 2)}
+    assert list(drop_links(related, index, [["wool", "coat"], ["nope", "dog"]])) == [rel_key(2, 3)]
+    lad = load_ladder()
+    assert rel_key(lad.index["coat"], lad.index["wool"]) not in lad.related
+    assert rel_key(lad.index["coffee"], lad.index["chocolate"]) not in lad.related
+
+
+def test_unclear_relations_are_not_informative():
+    from ladder_core import INFORMATIVE
+    assert not INFORMATIVE & {"HasSubevent", "ReceivesAction", "MotivatedByGoal", "HasPrerequisite", "Desires"}
