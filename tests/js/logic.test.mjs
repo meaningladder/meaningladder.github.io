@@ -277,6 +277,3 @@ test("avgPointsByLevel counts give-ups as 0", () => {
   assert.deepEqual(s.avgPointsByLevel, { easy: 50, medium: null, hard: null });
 });
 
-test("share squares: a rung with a swap shows yellow", () => {
-  assert.equal(shareSquares({ path: ["a", "b", "goal"], rungs: [{ misses: [], hints: 0, swappedFrom: ["x"] }], status: "won" }), "🟨✅");
-});

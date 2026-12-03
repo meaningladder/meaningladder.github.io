@@ -143,14 +143,11 @@ const wideRelated = new Map([...related,
 const wideTiny = { words: wideWords, index: new Map(wideWords.map((w, i) => [w, i])), neighbors: wideNb,
   fullNeighbors: full, related: wideRelated };
 
-test("a clue-fitting word at the same height swaps in for one move", () => {
+test("a clue-fitting word at the same height doesn't move you: free, says it fits", () => {
   const g = linkedGame(wideTiny, puzzle), s = linkedStart(puzzle);
   const res = linkedSubmit(g, s, "suv");
-  assert.deepEqual([res.ok, res.swap, res.word], [true, true, "suv"]);
-  assert.deepEqual([s.path, s.moves, s.rungs[0].swappedFrom], [["suv"], 1, ["jeep"]]);
-  assert.equal(linkedRung(g, s).cur, W.suv);
-  assert.ok(linkedSubmit(g, s, "jeep").error); // swapped away from: free, no loop
-  assert.equal(s.moves, 1);
+  assert.equal(res.fits, true);
+  assert.deepEqual([s.path, s.moves], [["jeep"], 0]);
 });
 
 test("a clue-fitting word that can't be used is free and says it fits", () => {
@@ -161,7 +158,7 @@ test("a clue-fitting word that can't be used is free and says it fits", () => {
   assert.equal(s.moves, 0);
 });
 
-test("a letters rung never swaps: a same-height word with the right letters is wrong", () => {
+test("a letters rung: a same-height word with the right letters is wrong", () => {
   const g = linkedGame(wideTiny, puzzle), s = linkedStart(puzzle);
   linkedSubmit(g, s, "truck");
   assert.equal(linkedSubmit(g, s, "tundra").wrong, true);

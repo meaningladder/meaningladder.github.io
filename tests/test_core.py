@@ -508,7 +508,9 @@ def test_relations_file_is_consistent(ladder):
     head = json.loads((ROOT / "data" / "relations_v2.json").read_text(encoding="utf-8"))
     blob = (ROOT / "data" / "relations_v2.bin").read_bytes()
     assert hashlib.sha256(blob).hexdigest() == head["sha256"]
-    assert head["license"] == "CC BY-SA 4.0" and len(ladder.related) == head["count"]
+    bad = json.loads((ROOT / "data" / "bad_links.json").read_text(encoding="utf-8"))["pairs"]
+    # every listed bad pair is a real link, dropped at load
+    assert head["license"] == "CC BY-SA 4.0" and len(ladder.related) == head["count"] - len(bad)
     full = ladder.full_neighbors
     for key in list(ladder.related)[:3000]:
         u, v = divmod(key, REL_KEY)

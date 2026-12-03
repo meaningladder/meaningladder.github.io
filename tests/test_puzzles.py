@@ -9,6 +9,7 @@ from ladder_core import ROOT, bfs_all, level_band, load_ladder, rel_key
 
 FILES = sorted((ROOT / "puzzles").glob("*.json"))
 PAR = {"easy": 3, "medium": 4, "hard": 5}
+CLUE_CLEANUP = "2026-12-05"  # first day made after data/bad_links.json
 
 
 @pytest.fixture(scope="module")
