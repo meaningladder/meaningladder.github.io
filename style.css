@@ -57,6 +57,11 @@
   --silver-bg: #e2e2e6; --silver-fg: #565a63;
   --bronze-bg: #efcdb6; --bronze-fg: #84482a;
   --col: 360px;
+  /* Paper: a fixed grain image (no live filter), a warm resting-sheet shadow, a lit top edge. */
+  --paper-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.31 0 0 0 0 0.24 0 0 0 0 0.16 0 0 0 0.09 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  --shadow-paper: 0 1px 1px rgb(80 60 40 / 0.08), 0 2px 4px rgb(80 60 40 / 0.05), 0 10px 24px -6px rgb(80 60 40 / 0.12);
+  --paper-edge: inset 0 1px 0 rgb(255 255 255 / 0.6);
+  --paper-line: color-mix(in srgb, var(--line) 75%, transparent);
   --font: "Nunito", ui-rounded, "SF Pro Rounded", system-ui, -apple-system, "Segoe UI", sans-serif;
   color-scheme: light;
 }
@@ -91,6 +96,9 @@
     --gold-bg: #5b4a17;  --gold-fg: #f4d77e;
     --silver-bg: #44464c; --silver-fg: #dcdde2;
     --bronze-bg: #5a3826; --bronze-fg: #efb995;
+    --paper-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 0.95 0 0 0 0 0.88 0 0 0 0.05 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    --shadow-paper: 0 1px 1px rgb(0 0 0 / 0.35), 0 2px 4px rgb(0 0 0 / 0.25), 0 12px 28px -6px rgb(0 0 0 / 0.45);
+    --paper-edge: inset 0 1px 0 rgb(255 255 255 / 0.05);
     color-scheme: dark;
   }
 }
@@ -182,13 +190,23 @@ button:disabled { cursor: not-allowed; opacity: var(--disabled); }
 .home-head h1 { font-size: var(--fs-xl); font-weight: 800; letter-spacing: -0.01em; }
 .tagline { color: var(--muted); margin-top: 4px; }
 
-.card {
-  background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-container);
-  padding: 18px; box-shadow: var(--shadow); margin-bottom: 14px;
+.card, dialog {
+  background: var(--paper-grain), var(--surface);
+  border: 1px solid var(--paper-line); border-radius: var(--r-container);
+  box-shadow: var(--paper-edge), var(--shadow-paper);
+}
+.card { padding: 18px; margin-bottom: 14px; }
+/* The daily card sits on a second sheet, like a pad of days. */
+.card.daily-card {
+  margin-bottom: 20px;
+  box-shadow: var(--paper-edge), 0 12px 0 -6px var(--surface), 0 12px 0 -5px var(--paper-line), var(--shadow-paper);
+}
+@media (forced-colors: active) {
+  .card, dialog { background: Canvas; }
 }
 .card-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-.card h2 { font-size: var(--fs-md); font-weight: 800; }
-.card .sub { color: var(--muted); font-size: var(--fs-sm); }
+.card h2 { font-size: var(--fs-md); font-weight: 800; letter-spacing: -0.01em; }
+.card .sub { color: var(--muted); font-size: var(--fs-sm); margin-top: 2px; }
 .card .note { margin-top: 10px; font-size: var(--fs-sm); }
 
 .week { list-style: none; padding: 0; margin: 16px 0 0; display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; }
@@ -220,6 +238,28 @@ button:disabled { cursor: not-allowed; opacity: var(--disabled); }
 .level-btn.solved { background: var(--near); border-color: transparent; }
 .level-btn.solved span { color: var(--text); }
 .level-btn:active { transform: scale(0.97); }
+/* Today's one ladder: a full-width row, the card's main action. */
+.today-btn {
+  display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 12px;
+  margin-top: 14px; padding: 14px 14px 14px 16px; min-height: 64px;
+  border: 1px solid var(--line); border-radius: var(--r-control);
+  background: var(--surface); color: var(--text); text-decoration: none;
+  transition: transform var(--dur-fast) ease, border-color var(--dur-fast) ease;
+}
+.today-text { display: grid; gap: 2px; min-width: 0; }
+.today-text b { font-size: var(--fs-md); font-weight: 800; letter-spacing: -0.01em; }
+.today-text span { font-size: var(--fs-sm); color: var(--muted); }
+.today-btn .cta {
+  display: inline-flex; align-items: center; min-height: 40px; padding: 0 20px;
+  border: 1px solid transparent; border-radius: var(--r-control);
+  background: var(--accent); color: var(--accent-text); font-weight: 700;
+}
+.today-btn .cta.quiet { background: transparent; color: var(--text); border-color: var(--line); font-weight: 600; font-size: var(--fs-sm); }
+.today-btn .with-badge { font-weight: 700; }
+.today-btn.solved { background: var(--near); border-color: transparent; }
+.today-btn.solved .today-text span { color: var(--text); }
+.today-btn:active { transform: scale(0.98); }
+@media (hover: hover) { .today-btn:hover { border-color: var(--strong); } .today-btn:hover .cta:not(.quiet) { filter: brightness(1.05); } }
 @media (hover: hover) { .level-btn:hover { border-color: var(--strong); } }
 .levels.compact { margin: 0 0 8px; gap: 6px; }
 .levels.compact .level-btn {
@@ -421,8 +461,7 @@ button:disabled { cursor: not-allowed; opacity: var(--disabled); }
 /* ------------------------------------------------------------ dialogs */
 dialog {
   width: min(92vw, 400px); max-height: 85dvh; padding: 22px;
-  border: 1px solid var(--line); border-radius: var(--r-container);
-  background: var(--surface); color: var(--text); box-shadow: var(--shadow);
+  color: var(--text);
 }
 dialog::backdrop { background: rgb(30 22 15 / 0.45); }
 dialog h2 { font-size: var(--fs-lg); font-weight: 800; margin-bottom: 12px; }
