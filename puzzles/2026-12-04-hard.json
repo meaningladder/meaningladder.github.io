@@ -1,0 +1,29 @@
+{
+  "date": "2026-12-04",
+  "gameNumber": 34,
+  "level": "hard",
+  "start": "candidate",
+  "goal": "meal",
+  "par": 5,
+  "theme": "From ballots to bites",
+  "teaser": "Campaign for a place, then see what's being served.",
+  "source": "ai",
+  "graphVersion": 1,
+  "stepLimit": 10,
+  "twoWay": true,
+  "route": [
+    "candidate",
+    "seat",
+    "chair",
+    "table",
+    "dinner",
+    "meal"
+  ],
+  "reasons": [
+    "A candidate may run for a seat in an election.",
+    "A chair is a seat.",
+    "A chair often stands beside a table.",
+    "Dinner is often served at a table.",
+    "Dinner is a meal."
+  ]
+}
