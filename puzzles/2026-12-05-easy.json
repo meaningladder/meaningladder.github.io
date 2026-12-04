@@ -1,0 +1,21 @@
+{
+  "date": "2026-12-05",
+  "gameNumber": 35,
+  "level": "easy",
+  "start": "automobile",
+  "goal": "gear",
+  "par": 3,
+  "theme": "Daily ladder",
+  "teaser": "",
+  "source": "seeded",
+  "graphVersion": 1,
+  "stepLimit": 10,
+  "twoWay": true,
+  "route": [
+    "automobile",
+    "car",
+    "wheel",
+    "gear"
+  ],
+  "reasons": []
+}
