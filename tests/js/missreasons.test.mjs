@@ -68,3 +68,15 @@ test("the reply slot's reserved height grows with the text size (rem-based, not 
   const rule = css.match(/\.feedback \{[^}]*\}/)[0];
   assert.match(rule, /min-height: calc\(2 \* 1\.45 \* var\(--fs-sm\) \+ 20px\)/);
 });
+
+test("a wide-list guess two or more rungs closer that misses the clue is 'clue'", () => {
+  // barrel is in jeep's full list (so in wide[jeep] on this link rung) but not its
+  // 10 closest, so dist still says jeep is 3 rungs up and barrel 1.
+  const full = nb.map((l) => [...l]);
+  full[I.jeep].push(I.barrel);
+  const wideMap = { ...tiny, fullNeighbors: full };
+  const gw = linkedGame(wideMap, puzzle);
+  assert.equal(gw.dist[I.jeep] - gw.dist[I.barrel], 2);
+  const res = linkedGuess(wideMap, related, gw.dist, ["jeep"], "barrel", "port", I.truck, [], gw.wide);
+  assert.equal(res.why, "clue");
+});

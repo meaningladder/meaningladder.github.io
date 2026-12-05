@@ -22,6 +22,7 @@ const related = new Map([
   [relKey(I.jeep, I.tank), { rel: "IsA", from: I.tank }],
   [relKey(I.van, I.tanker), { rel: "AtLocation", from: I.tanker }],
   [relKey(I.truck, I.tanker), { rel: "RelatedTo", from: null }],
+  [relKey(I.truck, I.tinker), { rel: "IsA", from: I.tinker }], // off-route clean link
 ]);
 const tiny = { words, index: new Map(words.map((w, i) => [w, i])), neighbors: nb, related };
 const puzzle = { start: "jeep", goal: "port", par: 3, route: ["jeep", "truck", "tanker", "port"] };
@@ -57,4 +58,20 @@ test("a given-up ladder is finished with the planned words, shown, and never rep
   const steps = recapSteps(g, state, path);
   assert.deepEqual(steps.map((s) => s.how), ["shown", "shown", null]);
   for (const s of steps) for (const w of s.others) assert.ok(!path.includes(w), w);
+});
+
+test("off-route: each step shows the clue the player saw there, not the played word's own link", () => {
+  const state = { ...linkedStart(puzzle), path: ["jeep", "truck", "tinker", "port"], status: "won", rungs: [] };
+  const steps = recapSteps(g, state, state.path);
+  assert.equal(steps[0].link, "A broader word for jeep");
+  // At truck the clue was letters (truck-tanker is only RelatedTo), even though truck-tinker has a clean link.
+  assert.equal(steps[1].link, null);
+  assert.deepEqual(steps[1].others, ["tanker"]); // the letters rung's other fit, path words dropped
+});
+
+test("given up mid-ladder: played rungs keep their grade, the rest are shown", () => {
+  const state = { ...linkedStart(puzzle), path: ["jeep", "truck"], status: "gaveUp", rungs: [] };
+  const path = finishedPath(g, state);
+  assert.deepEqual(path, ["jeep", "truck", "tanker", "port"]);
+  assert.deepEqual(recapSteps(g, state, path).map((s) => s.how), ["first", "shown", null]);
 });

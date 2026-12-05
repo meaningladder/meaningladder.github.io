@@ -277,12 +277,12 @@ export function recapSteps(game, state, path) {
   const { ladder, related, dist, toGoal, route, wide } = game;
   return path.slice(0, -1).map((from, k) => {
     const to = path[k + 1];
-    const a = ladder.index.get(from), b = ladder.index.get(to);
-    const clue = rungClue(ladder, related, a, b);
+    const a = ladder.index.get(from);
+    // The clue the player saw at this rung (every accepted word fits it).
+    const clue = rungClue(ladder, related, a, plannedNext(ladder, related, dist, toGoal, route, a));
     const step = { from, to, link: clue.kind === "link" ? clue.text : null, others: [], total: 0, how: null };
     if (k === path.length - 2) return step;
-    const planned = plannedNext(ladder, related, dist, toGoal, route, a);
-    const { fits } = rungCandidates(ladder, related, dist, a, rungClue(ladder, related, a, planned), wide, path.slice(0, k + 1));
+    const { fits } = rungCandidates(ladder, related, dist, a, clue, wide, path.slice(0, k + 1));
     const others = fits.filter((w) => w !== to && !path.includes(w));
     const r = state.rungs[k];
     const how = state.status === "gaveUp" && k >= state.path.length - 1 ? "shown"

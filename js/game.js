@@ -636,7 +636,7 @@ function gameView(ladder, state, saveKey, date) {
   ]);
 
   render(topbar(daily ? `Game ${puzzle.gameNumber}` : "Unlimited", menuWrap),
-    switcher, status, clue, win, ladderEl, feedback, tried, form, actions);
+    switcher, status, clue, win, ladderEl, feedback, form, tried, actions); // chips under the input: a miss never moves it
 
   // ---- actions
   function submit() {
@@ -817,12 +817,14 @@ function gameView(ladder, state, saveKey, date) {
 
   // Every finished ladder: each step with its link (or the day's AI reason when
   // the path is the stored route), and, tapped open, the other words that worked.
+  const HOW_TAG = { first: "first try", tries: "after tries", revealed: "revealed", shown: "shown" };
   function recap(won) {
     const path = finishedPath(game, state);
     const ai = reasons && path.length === puzzle.route.length && path.every((w, i) => w === puzzle.route[i]) ? reasons : null;
     return h("div", { class: "route" }, h("p", {}, won ? "Your climb, step by step:" : "One way up, step by step:"),
       h("ol", { class: "recap" }, recapSteps(game, state, path).map((s, k) => {
-        const head = [h("b", {}, `${s.from} → ${s.to}`), ` · ${ai?.[k] ?? s.link ?? "close in meaning"}`];
+        const head = [h("b", {}, `${s.from} → ${s.to}`), ` · ${ai?.[k] ?? s.link ?? "close in meaning"}`,
+          s.how && h("span", { class: "tband" }, ` · ${HOW_TAG[s.how]}`)];
         if (s.how === null) return h("li", {}, ...head);
         return h("li", {}, h("details", {}, h("summary", {}, ...head),
           h("p", { class: "muted" }, s.total ? `Also worked: ${s.others.join(", ")} (${s.total} in all)` : "No other word worked here.")));
