@@ -1,0 +1,22 @@
+{
+  "date": "2026-12-06",
+  "gameNumber": 36,
+  "level": "medium",
+  "start": "goalkeeper",
+  "goal": "bullpen",
+  "par": 4,
+  "theme": "Daily ladder",
+  "teaser": "",
+  "source": "seeded",
+  "graphVersion": 1,
+  "stepLimit": 10,
+  "twoWay": true,
+  "route": [
+    "goalkeeper",
+    "ball",
+    "pitch",
+    "fastball",
+    "bullpen"
+  ],
+  "reasons": []
+}
