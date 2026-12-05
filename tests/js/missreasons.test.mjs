@@ -2,7 +2,8 @@
 // Run: node --test "tests/js/*.test.mjs"
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { linkedGame, linkedGuess, missReason, rankBand } from "../../js/logic.js";
+import { readFileSync } from "node:fs";
+import { bandLabel, linkedGame, linkedGuess, missReason, rankBand } from "../../js/logic.js";
 import { relKey } from "../../js/seeded.js";
 
 // The tiny map from linked.test.mjs (goal "port", route jeep, truck, tanker,
@@ -56,4 +57,14 @@ test("each reason reads as one plain sentence and never names the answer", () =>
   assert.equal(missReason("away", "ship", "jeep", "port"), "ship is close to jeep, but doesn't lead toward port.");
   assert.equal(missReason("clue", "tank", "jeep", "port"), "tank gets closer, but doesn't fit the clue.");
   assert.equal(missReason("form", "trucker", "jeep", "port"), "Right track — try another form of that word.");
+});
+
+test("a chip names what its band measures: closeness to the answer, not to the current word", () => {
+  assert.deepEqual([3, 30, "?"].map(bandLabel), ["answer: very close", "answer: close", "answer: far"]);
+});
+
+test("the reply slot's reserved height grows with the text size (rem-based, not px)", () => {
+  const css = readFileSync(new URL("../../style.css", import.meta.url), "utf8");
+  const rule = css.match(/\.feedback \{[^}]*\}/)[0];
+  assert.match(rule, /min-height: calc\(2 \* 1\.45 \* var\(--fs-sm\) \+ 20px\)/);
 });

@@ -303,7 +303,7 @@ button:disabled { cursor: not-allowed; opacity: var(--disabled); }
 .guess input::placeholder { color: var(--muted); font-weight: 400; }
 .guess .go { flex: none; min-height: 54px; padding: 0 16px; }
 
-.feedback { min-height: 64px; margin: 10px 0 0; } /* room for a two-line miss reason: guesses never shift the input */
+.feedback { min-height: calc(2 * 1.45 * var(--fs-sm) + 20px); margin: 10px 0 0; } /* room for a two-line miss reason: guesses never shift the input */
 .feedback .error { color: var(--error); font-weight: 600; padding: 10px 2px; }
 .feedback .hintline, .feedback .muted { color: var(--muted); padding: 10px 2px; font-size: var(--fs-sm); }
 .feedback .miss { padding: 10px 2px; font-size: var(--fs-sm); }

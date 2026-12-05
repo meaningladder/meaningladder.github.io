@@ -368,6 +368,10 @@ export function rankBand(rank) {
   return rank <= 10 ? "very close" : rank <= 40 ? "close" : "far";
 }
 
+// A chip's visible band. It says "answer" because the band measures closeness
+// to the answer, while a "too far" reply measures distance from the current word.
+export const bandLabel = (rank) => `answer: ${rankBand(rank)}`;
+
 // The sentence a miss shows (linkedGuess's `why`). Never names the answer.
 export function missReason(why, word, cur, goal) {
   return {

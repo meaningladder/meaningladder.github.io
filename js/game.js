@@ -12,7 +12,7 @@ import { ladderFor, loadConfig, loadDailyPuzzle, loadLadder, makePracticePuzzle,
 import {
   addDays, computeStats, localDateStr, rankFill, stairStep, triedOrder, medalFor, pointsFor, resultPoints, shareSquares, shareText,
   classicLabel, isClassicDay, newestEra, playedDates, rulesNoticeDue, rulesNoticeText, betterMedal, resultMedal, scoreOf,
-  finishedPath, linkedGame, recapSteps, linkedHint, linkedRung, linkedStart, linkedSubmit, missReason, rankBand, shownLetters,
+  finishedPath, linkedGame, recapSteps, linkedHint, linkedRung, linkedStart, linkedSubmit, bandLabel, missReason, rankBand, shownLetters,
 } from "./logic.js";
 import { ICONS as PHOSPHOR } from "./icons.js";
 import { LEVELS, chainRank, dailyLevels, gameNumber, rulesFor } from "./seeded.js";
@@ -746,7 +746,7 @@ function gameView(ladder, state, saveKey, date) {
         return h("li", {
           class: `tchip${m === latest ? " latest" : ""}${m === latest && justMissed ? " enter" : ""}`,
           style: `--fill:${known ? rankFill(m.rank) : 0}%` }, m.word,
-          h("span", { class: "tband", "aria-hidden": "true" }, ` · ${rankBand(m.rank)}`),
+          h("span", { class: "tband", "aria-hidden": "true" }, ` · ${bandLabel(m.rank)}`),
           srOnly(`, ${rankBand(m.rank)}: ${known ? `#${m.rank} closest to the answer` : "not among the answer's closest words"}`));
       })));
     justMissed = false;
