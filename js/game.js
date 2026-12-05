@@ -12,7 +12,7 @@ import { ladderFor, loadConfig, loadDailyPuzzle, loadLadder, makePracticePuzzle,
 import {
   addDays, computeStats, localDateStr, rankFill, stairStep, triedOrder, medalFor, pointsFor, resultPoints, shareSquares, shareText,
   classicLabel, isClassicDay, newestEra, playedDates, rulesNoticeDue, rulesNoticeText, betterMedal, resultMedal, scoreOf,
-  linkedGame, linkedHint, linkedRung, linkedStart, linkedSubmit, missReason, rankBand, shownLetters,
+  finishedPath, linkedGame, linkedHint, linkedRung, linkedStart, linkedSubmit, missReason, rankBand, shownLetters,
 } from "./logic.js";
 import { ICONS as PHOSPHOR } from "./icons.js";
 import { LEVELS, chainRank, dailyLevels, gameNumber, rulesFor } from "./seeded.js";
@@ -707,11 +707,7 @@ function gameView(ladder, state, saveKey, date) {
   };
 
   // After giving up: the rest of the way from the last word, planned rung by rung.
-  function wayUp() {
-    const s = { ...state, path: [...state.path], rungs: [] };
-    while (s.path.at(-1) !== puzzle.goal) s.path.push(ladder.words[linkedRung(game, s).planned]);
-    return s.path;
-  }
+  const wayUp = () => finishedPath(game, state);
 
   // Rows top (goal) to bottom (start). Path word k sits on rung k.
   function rows() {

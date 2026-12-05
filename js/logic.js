@@ -260,6 +260,37 @@ export function linkedHint(game, state) {
   }
 }
 
+// The finished ladder's words: the path played, or after giving up, that path
+// completed rung by rung with each rung's planned word.
+export function finishedPath(game, state) {
+  if (state.status !== "gaveUp") return state.path;
+  const s = { ...state, path: [...state.path], rungs: [] };
+  while (s.path.at(-1) !== state.puzzle.goal) s.path.push(game.ladder.words[linkedRung(game, s).planned]);
+  return s.path;
+}
+
+// One recap row per step of a finished path: the step's clean link (clue
+// wording) or null, up to 5 other words that counted there, how many in all,
+// and how the rung went (as shareSquares reads it). The goal step plays
+// itself: no others, how null.
+export function recapSteps(game, state, path) {
+  const { ladder, related, dist, toGoal, route, wide } = game;
+  return path.slice(0, -1).map((from, k) => {
+    const to = path[k + 1];
+    const a = ladder.index.get(from), b = ladder.index.get(to);
+    const clue = rungClue(ladder, related, a, b);
+    const step = { from, to, link: clue.kind === "link" ? clue.text : null, others: [], total: 0, how: null };
+    if (k === path.length - 2) return step;
+    const planned = plannedNext(ladder, related, dist, toGoal, route, a);
+    const { fits } = rungCandidates(ladder, related, dist, a, rungClue(ladder, related, a, planned), wide, path.slice(0, k + 1));
+    const others = fits.filter((w) => w !== to && !path.includes(w));
+    const r = state.rungs[k];
+    const how = state.status === "gaveUp" && k >= state.path.length - 1 ? "shown"
+      : r?.revealed ? "revealed" : r && (r.misses.length || r.hints) ? "tries" : "first";
+    return { ...step, others: others.slice(0, 5), total: others.length, how };
+  });
+}
+
 // Regular English inflection endings, as [ending, replacement]: a rough
 // stand-in for WordNet's morphy (which the Python side uses to drop these
 // links). Irregulars like mice/mouse are not covered.
