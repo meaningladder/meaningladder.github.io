@@ -124,15 +124,23 @@ function fitsClue(ladder, related, cur, clue, v) {
 // On a link rung, `wide` (each word's closest 30) widens what counts: a fitting
 // word one rung closer climbs; any other fitting word is free (`fits`).
 // Letters rungs keep the closest 10.
+// The words a rung's guess is judged against: `near` (the neighbor list used),
+// `pool` (those fitting the clue, off the path) and `fits` (pool words one
+// rung closer: the ones that count).
+export function rungCandidates(ladder, related, dist, cur, clue, wide, path) {
+  const near = clue.kind === "link" && wide ? wide[cur] : ladder.neighbors[cur];
+  const pool = near.filter((v) => fitsClue(ladder, related, cur, clue, v) && !path.includes(ladder.words[v]));
+  const fits = pool.filter((v) => dist[v] === dist[cur] - 1).map((v) => ladder.words[v]);
+  return { near, pool, fits };
+}
+
 export function linkedGuess(ladder, related, dist, path, typed, goal, planned, misses = [], wide = null) {
   const word = normalize(typed);
   if (!word) return { ok: false, error: "Type a word first." };
   if (!/^[a-z]+$/.test(word)) return { ok: false, error: "Letters only, please." };
   const cur = ladder.index.get(path[path.length - 1]);
   const clue = rungClue(ladder, related, cur, planned);
-  const pool = (clue.kind === "link" && wide ? wide[cur] : ladder.neighbors[cur])
-    .filter((v) => fitsClue(ladder, related, cur, clue, v) && !path.includes(ladder.words[v]));
-  const fits = pool.filter((v) => dist[v] === dist[cur] - 1).map((v) => ladder.words[v]);
+  const { near, pool, fits } = rungCandidates(ladder, related, dist, cur, clue, wide, path);
   if (fits.includes(word)) return { ok: true, word };
   const form = fits.find((w) => pluralPair(word, w));
   if (form) return { ok: true, word: form, note: `Counted as ${form}.` };
@@ -147,7 +155,16 @@ export function linkedGuess(ladder, related, dist, path, typed, goal, planned, m
   }
   if (path.includes(word) || word === goal) return { ok: false, error: `${word} is already on the ladder.` };
   if (misses.includes(word)) return { ok: false, error: `Already tried ${word}.` };
-  return { ok: false, wrong: true, word };
+  return { ok: false, wrong: true, word, why: missWhy(word, ladder.index.get(word), cur, dist, near, fits) };
+}
+
+// Why a real word didn't count. A word that can't reach the goal (dist -1)
+// is "away", never "gets closer".
+function missWhy(word, v, cur, dist, near, fits) {
+  if ([...baseForms(word)].some((b) => fits.includes(b))) return "form";
+  if (!near.includes(v)) return "far";
+  if (dist[v] >= 0 && dist[v] < dist[cur]) return "clue";
+  return "away";
 }
 
 // What a game needs besides the save: distances, clean links ahead, and the

@@ -1,0 +1,47 @@
+// Why a wrong word missed, and how close it was.
+// Run: node --test "tests/js/*.test.mjs"
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { linkedGame, linkedGuess } from "../../js/logic.js";
+import { relKey } from "../../js/seeded.js";
+
+// The tiny map from linked.test.mjs (goal "port", route jeep, truck, tanker,
+// port), plus "trucker" (a form of truck) and "garage" (a neighbor of jeep
+// that can't reach port).
+const words = ["jeep", "truck", "van", "tank", "ship", "tanker", "tinker", "barrel", "port", "trucks", "vans", "trucker", "garage"];
+const I = Object.fromEntries(words.map((w, i) => [w, i]));
+const nb = words.map(() => []);
+nb[I.jeep] = [I.truck, I.van, I.tank, I.ship, I.garage];
+nb[I.truck] = [I.tanker, I.tinker, I.barrel];
+nb[I.van] = [I.tanker];
+nb[I.tank] = [I.tanker];
+nb[I.ship] = [I.jeep];
+for (const w of ["tanker", "tinker", "barrel"]) nb[I[w]] = [I.port];
+const related = new Map([
+  [relKey(I.jeep, I.truck), { rel: "IsA", from: I.jeep }],
+  [relKey(I.jeep, I.van), { rel: "IsA", from: I.jeep }],
+  [relKey(I.jeep, I.tank), { rel: "IsA", from: I.tank }],
+  [relKey(I.van, I.tanker), { rel: "AtLocation", from: I.tanker }],
+  [relKey(I.truck, I.tanker), { rel: "RelatedTo", from: null }],
+]);
+const tiny = { words, index: new Map(words.map((w, i) => [w, i])), neighbors: nb, related };
+const puzzle = { start: "jeep", goal: "port", par: 3, route: ["jeep", "truck", "tanker", "port"] };
+const g = linkedGame(tiny, puzzle);
+const guess = (typed) => linkedGuess(tiny, related, g.dist, ["jeep"], typed, "port", I.truck, [], g.wide);
+
+test("a wrong word says why: another form, too far, wrong way, or not the clue", () => {
+  assert.equal(guess("trucker").why, "form");
+  assert.equal(guess("tinker").why, "far");
+  assert.equal(guess("ship").why, "away");
+  assert.equal(guess("tank").why, "clue");
+});
+
+test("a neighbor that can't reach the goal at all is 'away', never 'gets closer'", () => {
+  assert.equal(guess("garage").why, "away");
+});
+
+test("accepted words and free replies are unchanged", () => {
+  assert.equal(guess("truck").ok, true);
+  assert.equal(guess("tinkr").wrong, undefined);
+  assert.equal(guess("tinkr").why, undefined);
+});
