@@ -12,7 +12,7 @@ import { ladderFor, loadConfig, loadDailyPuzzle, loadLadder, makePracticePuzzle,
 import {
   addDays, computeStats, localDateStr, rankFill, stairStep, triedOrder, medalFor, pointsFor, resultPoints, shareSquares, shareText,
   classicLabel, isClassicDay, newestEra, playedDates, rulesNoticeDue, rulesNoticeText, betterMedal, resultMedal, scoreOf,
-  finishedPath, linkedGame, linkedHint, linkedRung, linkedStart, linkedSubmit, missReason, rankBand, shownLetters,
+  finishedPath, linkedGame, recapSteps, linkedHint, linkedRung, linkedStart, linkedSubmit, missReason, rankBand, shownLetters,
 } from "./logic.js";
 import { ICONS as PHOSPHOR } from "./icons.js";
 import { LEVELS, chainRank, dailyLevels, gameNumber, rulesFor } from "./seeded.js";
@@ -803,9 +803,7 @@ function gameView(ladder, state, saveKey, date) {
         ? `${moves} move${moves === 1 ? "" : "s"}, par ${puzzle.par} · ${pointsFor(moves, puzzle.par)} pts`
         : `Par was ${puzzle.par}.`),
       won && note ? h("p", { class: "muted" }, note) : null,
-      reasons ? h("div", { class: "route" }, h("p", {}, "Today's route, step by step:"),
-        h("ol", { class: "reasons" }, reasons.map((text, k) =>
-          h("li", {}, h("b", {}, `${puzzle.route[k]} → ${puzzle.route[k + 1]}`), " ", text)))) : null,
+      recap(won),
       daily && puzzle.theme ? h("p", { class: "muted" }, `Today's theme: ${puzzle.theme}`) : null,
       h("div", { class: "btn-row" },
         h("button", { class: "btn", onClick: () => share(toast) }, icon("share-network", "btn-icon"), "Share result"),
@@ -815,6 +813,20 @@ function gameView(ladder, state, saveKey, date) {
       toast,
       daily ? countdown() : null,
     ].filter(Boolean));
+  }
+
+  // Every finished ladder: each step with its link (or the day's AI reason when
+  // the path is the stored route), and, tapped open, the other words that worked.
+  function recap(won) {
+    const path = finishedPath(game, state);
+    const ai = reasons && path.length === puzzle.route.length && path.every((w, i) => w === puzzle.route[i]) ? reasons : null;
+    return h("div", { class: "route" }, h("p", {}, won ? "Your climb, step by step:" : "One way up, step by step:"),
+      h("ol", { class: "recap" }, recapSteps(game, state, path).map((s, k) => {
+        const head = [h("b", {}, `${s.from} → ${s.to}`), ` · ${ai?.[k] ?? s.link ?? "close in meaning"}`];
+        if (s.how === null) return h("li", {}, ...head);
+        return h("li", {}, h("details", {}, h("summary", {}, ...head),
+          h("p", { class: "muted" }, s.total ? `Also worked: ${s.others.join(", ")} (${s.total} in all)` : "No other word worked here.")));
+      })));
   }
 
   async function share(toast) {
