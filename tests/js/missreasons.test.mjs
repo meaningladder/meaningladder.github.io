@@ -2,7 +2,7 @@
 // Run: node --test "tests/js/*.test.mjs"
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { linkedGame, linkedGuess } from "../../js/logic.js";
+import { linkedGame, linkedGuess, missReason, rankBand } from "../../js/logic.js";
 import { relKey } from "../../js/seeded.js";
 
 // The tiny map from linked.test.mjs (goal "port", route jeep, truck, tanker,
@@ -44,4 +44,16 @@ test("accepted words and free replies are unchanged", () => {
   assert.equal(guess("truck").ok, true);
   assert.equal(guess("tinkr").wrong, undefined);
   assert.equal(guess("tinkr").why, undefined);
+});
+
+test("a miss's closeness band: very close to 10, close to 40, else far (old saves' \"?\" too)", () => {
+  assert.deepEqual([1, 10, 11, 40, 41, "?", null].map(rankBand),
+    ["very close", "very close", "close", "close", "far", "far", "far"]);
+});
+
+test("each reason reads as one plain sentence and never names the answer", () => {
+  assert.equal(missReason("far", "tinker", "jeep", "port"), "tinker is too far from jeep in meaning.");
+  assert.equal(missReason("away", "ship", "jeep", "port"), "ship is close to jeep, but doesn't lead toward port.");
+  assert.equal(missReason("clue", "tank", "jeep", "port"), "tank gets closer, but doesn't fit the clue.");
+  assert.equal(missReason("form", "trucker", "jeep", "port"), "Right track — try another form of that word.");
 });

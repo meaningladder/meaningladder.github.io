@@ -303,9 +303,10 @@ button:disabled { cursor: not-allowed; opacity: var(--disabled); }
 .guess input::placeholder { color: var(--muted); font-weight: 400; }
 .guess .go { flex: none; min-height: 54px; padding: 0 16px; }
 
-.feedback { min-height: 46px; margin: 10px 0 0; }
+.feedback { min-height: 64px; margin: 10px 0 0; } /* room for a two-line miss reason: guesses never shift the input */
 .feedback .error { color: var(--error); font-weight: 600; padding: 10px 2px; }
 .feedback .hintline, .feedback .muted { color: var(--muted); padding: 10px 2px; font-size: var(--fs-sm); }
+.feedback .miss { padding: 10px 2px; font-size: var(--fs-sm); }
 
 .path { list-style: none; padding: 0; margin: 18px 0 0; display: grid; gap: 6px; }
 
@@ -356,6 +357,7 @@ button:disabled { cursor: not-allowed; opacity: var(--disabled); }
   background-origin: border-box;
 }
 .tchip.latest { border-color: var(--strong); }
+.tband { font-weight: 400; color: var(--muted); }
 .tchip.enter { animation: slide-in var(--dur-base) ease-out, pulse 600ms ease-out 1; }
 /* The ladder: two rails, a peg on each side of every rung, par + 1 rungs. */
 .ladder {

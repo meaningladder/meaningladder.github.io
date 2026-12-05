@@ -131,7 +131,7 @@ ONE TIME (offline, scripts/build_graph.py)
 BROWSER (static, GitHub Pages)
   sw.js caches the frozen data files and keeps a copy of the app for offline play;
   code, config and puzzles are always fetched fresh first, so a deploy shows at once.
-  .github/workflows/heartbeat.yml checks at 09:37 UTC that tomorrow's three puzzles are live.
+  .github/workflows/heartbeat.yml checks at 09:37 UTC that tomorrow's puzzle is live.
 
 DAILY (GitHub Actions, .github/workflows/daily-puzzle.yml, 06:17 + 08:47 UTC)
   scripts/generate_puzzle.py --ahead 1   (tomorrow, just before it starts in UTC+14)

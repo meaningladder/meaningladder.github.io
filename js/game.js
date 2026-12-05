@@ -12,7 +12,7 @@ import { ladderFor, loadConfig, loadDailyPuzzle, loadLadder, makePracticePuzzle,
 import {
   addDays, computeStats, localDateStr, rankFill, stairStep, triedOrder, medalFor, pointsFor, resultPoints, shareSquares, shareText,
   classicLabel, isClassicDay, newestEra, playedDates, rulesNoticeDue, rulesNoticeText, betterMedal, resultMedal, scoreOf,
-  linkedGame, linkedHint, linkedRung, linkedStart, linkedSubmit, shownLetters,
+  linkedGame, linkedHint, linkedRung, linkedStart, linkedSubmit, missReason, rankBand, shownLetters,
 } from "./logic.js";
 import { ICONS as PHOSPHOR } from "./icons.js";
 import { LEVELS, chainRank, dailyLevels, gameNumber, rulesFor } from "./seeded.js";
@@ -602,7 +602,7 @@ function gameView(ladder, state, saveKey, date) {
 
   let error = null;      // a free rejection (typo, unknown word, repeat)
   let note = null;       // "Counted as truck."
-  let missed = null;     // the wrong word just tried, for screen readers
+  let missed = null;     // the wrong word just tried and why: { word, text }
   let justMissed = false;
   let justSolved = -1;   // rung to animate once
   const countdown = makeCountdown();
@@ -651,7 +651,7 @@ function gameView(ladder, state, saveKey, date) {
       input.value = "";
     } else if (res.wrong) {
       state.rungs[k].misses.at(-1).rank = chainRank(ladder, planned, ladder.index.get(res.word)) ?? "?";
-      missed = res.word;
+      missed = { word: res.word, text: missReason(res.why, res.word, state.path.at(-1), puzzle.goal) };
       justMissed = true;
       input.select();
     } else {
@@ -750,7 +750,8 @@ function gameView(ladder, state, saveKey, date) {
         return h("li", {
           class: `tchip${m === latest ? " latest" : ""}${m === latest && justMissed ? " enter" : ""}`,
           style: `--fill:${known ? rankFill(m.rank) : 0}%` }, m.word,
-          srOnly(known ? `, #${m.rank} closest to the answer` : ", not among the answer's closest words"));
+          h("span", { class: "tband", "aria-hidden": "true" }, ` · ${rankBand(m.rank)}`),
+          srOnly(`, ${rankBand(m.rank)}: ${known ? `#${m.rank} closest to the answer` : "not among the answer's closest words"}`));
       })));
     justMissed = false;
   }
@@ -785,7 +786,7 @@ function gameView(ladder, state, saveKey, date) {
       input.placeholder = `Word after ${state.path[k]}`;
       if (error) feedback.replaceChildren(h("p", { class: "error" }, error));
       else if (note) feedback.replaceChildren(h("p", { class: "muted" }, note));
-      else if (missed) feedback.replaceChildren(h("p", { class: "visually-hidden" }, `${missed} is not it. It costs one move.`));
+      else if (missed) feedback.replaceChildren(h("p", { class: "miss" }, missed.text, srOnly(" It costs one move.")));
       else feedback.replaceChildren(h("p", { class: "muted" }, `Which word comes after ${state.path[k]}?`));
     }
     renderWin();

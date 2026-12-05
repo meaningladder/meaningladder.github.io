@@ -330,6 +330,23 @@ export function rankFill(rank, total = 20000) {
   return Math.max(4, Math.round(100 * (1 - Math.log(rank) / Math.log(total))));
 }
 
+// A miss's closeness in words. 40 = the always-loaded head of each word's list;
+// "?" (not among the answer's closest) and old saves read as far.
+export function rankBand(rank) {
+  if (typeof rank !== "number") return "far";
+  return rank <= 10 ? "very close" : rank <= 40 ? "close" : "far";
+}
+
+// The sentence a miss shows (linkedGuess's `why`). Never names the answer.
+export function missReason(why, word, cur, goal) {
+  return {
+    form: "Right track — try another form of that word.",
+    far: `${word} is too far from ${cur} in meaning.`,
+    away: `${word} is close to ${cur}, but doesn't lead toward ${goal}.`,
+    clue: `${word} gets closer, but doesn't fit the clue.`,
+  }[why];
+}
+
 // Tried list order: still-loading first, then closest, then "same word".
 export function triedOrder(items) {
   const key = (x) => (x.family ? Infinity : typeof x.rank === "number" ? x.rank : x.rank == null ? -1 : 1e9);
