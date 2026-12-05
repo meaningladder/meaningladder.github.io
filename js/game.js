@@ -77,6 +77,7 @@ const dateOfGame = (n, config) => addDays(config.launchDate, n - 1);
 const LEVEL_LABEL = { easy: "Easy", medium: "Medium", hard: "Hard" };
 const OTHER_GAME = "https://pasapas.vercel.app/";
 const WORDTOMIND = "https://wordtomind.vercel.app/";
+const FLOODLIGHT = "https://floodlight-trivia.vercel.app/";
 // One Unlimited save per level, so switching levels never discards a game.
 const practiceKey = (level) => `practice:${level}`;
 const resultKey = (date, level) => `${date}:${level}`;
@@ -423,6 +424,8 @@ async function showHome() {
     // Our third game: a quiet button, so pasApas stays the one that stands out.
     h("a", { class: "btn btn-quiet btn-wide other-game-quiet", href: WORDTOMIND, target: "_blank", rel: "noopener" },
       "Play wordToMind, our daily word race"),
+    h("a", { class: "btn btn-quiet btn-wide other-game-quiet", href: FLOODLIGHT, target: "_blank", rel: "noopener" },
+      "Play Floodlight, our daily hot seat"),
     practice,
     h("footer", { class: "home-foot" },
       h("button", { class: "link-btn", onClick: () => showHelp() }, "How to play"),
