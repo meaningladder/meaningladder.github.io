@@ -303,9 +303,10 @@ button:disabled { cursor: not-allowed; opacity: var(--disabled); }
 .guess input::placeholder { color: var(--muted); font-weight: 400; }
 .guess .go { flex: none; min-height: 54px; padding: 0 16px; }
 
-.feedback { min-height: 46px; margin: 10px 0 0; }
+.feedback { min-height: calc(2 * 1.45 * var(--fs-sm) + 20px); margin: 10px 0 0; } /* room for a two-line miss reason: guesses never shift the input */
 .feedback .error { color: var(--error); font-weight: 600; padding: 10px 2px; }
 .feedback .hintline, .feedback .muted { color: var(--muted); padding: 10px 2px; font-size: var(--fs-sm); }
+.feedback .miss { padding: 10px 2px; font-size: var(--fs-sm); }
 
 .path { list-style: none; padding: 0; margin: 18px 0 0; display: grid; gap: 6px; }
 
@@ -356,6 +357,7 @@ button:disabled { cursor: not-allowed; opacity: var(--disabled); }
   background-origin: border-box;
 }
 .tchip.latest { border-color: var(--strong); }
+.tband { font-weight: 400; color: var(--muted); }
 .tchip.enter { animation: slide-in var(--dur-base) ease-out, pulse 600ms ease-out 1; }
 /* The ladder: two rails, a peg on each side of every rung, par + 1 rungs. */
 .ladder {
@@ -442,8 +444,8 @@ button:disabled { cursor: not-allowed; opacity: var(--disabled); }
 .win .result { color: var(--muted); margin-top: 4px; }
 .win .route { margin-top: 12px; font-size: var(--fs-sm); }
 .win .route b { font-weight: 800; }
-/* Why each step of the day's route follows: a short numbered list. */
-.win .reasons { text-align: left; margin: 8px auto 10px; padding-left: 1.4em; display: grid; gap: 4px; max-width: 34ch; }
+/* The recap: each step of the finished ladder, tap a step for the other words that worked. */
+.win .recap { text-align: left; margin: 8px auto 10px; padding-left: 1.4em; display: grid; gap: 4px; max-width: 34ch; }
 .win .btn-row { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin-top: 14px; }
 .win .countdown { margin-top: 14px; font-size: var(--fs-sm); color: var(--muted); }
 .win .countdown b { font-variant-numeric: tabular-nums; color: var(--text); }

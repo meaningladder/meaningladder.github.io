@@ -12,7 +12,7 @@ import { ladderFor, loadConfig, loadDailyPuzzle, loadLadder, makePracticePuzzle,
 import {
   addDays, computeStats, localDateStr, rankFill, stairStep, triedOrder, medalFor, pointsFor, resultPoints, shareSquares, shareText,
   classicLabel, isClassicDay, newestEra, playedDates, rulesNoticeDue, rulesNoticeText, betterMedal, resultMedal, scoreOf,
-  linkedGame, linkedHint, linkedRung, linkedStart, linkedSubmit, shownLetters,
+  finishedPath, linkedGame, recapSteps, linkedHint, linkedRung, linkedStart, linkedSubmit, bandLabel, missReason, rankBand, shownLetters,
 } from "./logic.js";
 import { ICONS as PHOSPHOR } from "./icons.js";
 import { LEVELS, chainRank, dailyLevels, gameNumber, rulesFor } from "./seeded.js";
@@ -602,7 +602,7 @@ function gameView(ladder, state, saveKey, date) {
 
   let error = null;      // a free rejection (typo, unknown word, repeat)
   let note = null;       // "Counted as truck."
-  let missed = null;     // the wrong word just tried, for screen readers
+  let missed = null;     // the wrong word just tried and why: { word, text }
   let justMissed = false;
   let justSolved = -1;   // rung to animate once
   const countdown = makeCountdown();
@@ -636,7 +636,7 @@ function gameView(ladder, state, saveKey, date) {
   ]);
 
   render(topbar(daily ? `Game ${puzzle.gameNumber}` : "Unlimited", menuWrap),
-    switcher, status, clue, win, ladderEl, feedback, tried, form, actions);
+    switcher, status, clue, win, ladderEl, feedback, form, tried, actions); // chips under the input: a miss never moves it
 
   // ---- actions
   function submit() {
@@ -651,7 +651,7 @@ function gameView(ladder, state, saveKey, date) {
       input.value = "";
     } else if (res.wrong) {
       state.rungs[k].misses.at(-1).rank = chainRank(ladder, planned, ladder.index.get(res.word)) ?? "?";
-      missed = res.word;
+      missed = { word: res.word, text: missReason(res.why, res.word, state.path.at(-1), puzzle.goal) };
       justMissed = true;
       input.select();
     } else {
@@ -707,11 +707,7 @@ function gameView(ladder, state, saveKey, date) {
   };
 
   // After giving up: the rest of the way from the last word, planned rung by rung.
-  function wayUp() {
-    const s = { ...state, path: [...state.path], rungs: [] };
-    while (s.path.at(-1) !== puzzle.goal) s.path.push(ladder.words[linkedRung(game, s).planned]);
-    return s.path;
-  }
+  const wayUp = () => finishedPath(game, state);
 
   // Rows top (goal) to bottom (start). Path word k sits on rung k.
   function rows() {
@@ -750,7 +746,8 @@ function gameView(ladder, state, saveKey, date) {
         return h("li", {
           class: `tchip${m === latest ? " latest" : ""}${m === latest && justMissed ? " enter" : ""}`,
           style: `--fill:${known ? rankFill(m.rank) : 0}%` }, m.word,
-          srOnly(known ? `, #${m.rank} closest to the answer` : ", not among the answer's closest words"));
+          h("span", { class: "tband", "aria-hidden": "true" }, ` · ${bandLabel(m.rank)}`),
+          srOnly(`, ${rankBand(m.rank)}: ${known ? `#${m.rank} closest to the answer` : "not among the answer's closest words"}`));
       })));
     justMissed = false;
   }
@@ -785,7 +782,7 @@ function gameView(ladder, state, saveKey, date) {
       input.placeholder = `Word after ${state.path[k]}`;
       if (error) feedback.replaceChildren(h("p", { class: "error" }, error));
       else if (note) feedback.replaceChildren(h("p", { class: "muted" }, note));
-      else if (missed) feedback.replaceChildren(h("p", { class: "visually-hidden" }, `${missed} is not it. It costs one move.`));
+      else if (missed) feedback.replaceChildren(h("p", { class: "miss" }, missed.text, srOnly(" It costs one move.")));
       else feedback.replaceChildren(h("p", { class: "muted" }, `Which word comes after ${state.path[k]}?`));
     }
     renderWin();
@@ -806,9 +803,7 @@ function gameView(ladder, state, saveKey, date) {
         ? `${moves} move${moves === 1 ? "" : "s"}, par ${puzzle.par} · ${pointsFor(moves, puzzle.par)} pts`
         : `Par was ${puzzle.par}.`),
       won && note ? h("p", { class: "muted" }, note) : null,
-      reasons ? h("div", { class: "route" }, h("p", {}, "Today's route, step by step:"),
-        h("ol", { class: "reasons" }, reasons.map((text, k) =>
-          h("li", {}, h("b", {}, `${puzzle.route[k]} → ${puzzle.route[k + 1]}`), " ", text)))) : null,
+      recap(won),
       daily && puzzle.theme ? h("p", { class: "muted" }, `Today's theme: ${puzzle.theme}`) : null,
       h("div", { class: "btn-row" },
         h("button", { class: "btn", onClick: () => share(toast) }, icon("share-network", "btn-icon"), "Share result"),
@@ -818,6 +813,22 @@ function gameView(ladder, state, saveKey, date) {
       toast,
       daily ? countdown() : null,
     ].filter(Boolean));
+  }
+
+  // Every finished ladder: each step with its link (or the day's AI reason when
+  // the path is the stored route), and, tapped open, the other words that worked.
+  const HOW_TAG = { first: "first try", tries: "after tries", revealed: "revealed", shown: "shown" };
+  function recap(won) {
+    const path = finishedPath(game, state);
+    const ai = reasons && path.length === puzzle.route.length && path.every((w, i) => w === puzzle.route[i]) ? reasons : null;
+    return h("div", { class: "route" }, h("p", {}, won ? "Your climb, step by step:" : "One way up, step by step:"),
+      h("ol", { class: "recap" }, recapSteps(game, state, path).map((s, k) => {
+        const head = [h("b", {}, `${s.from} → ${s.to}`), ` · ${ai?.[k] ?? s.link ?? "close in meaning"}`,
+          s.how && h("span", { class: "tband" }, ` · ${HOW_TAG[s.how]}`)];
+        if (s.how === null) return h("li", {}, ...head);
+        return h("li", {}, h("details", {}, h("summary", {}, ...head),
+          h("p", { class: "muted" }, s.total ? `Also worked: ${s.others.join(", ")} (${s.total} in all)` : "No other word worked here.")));
+      })));
   }
 
   async function share(toast) {

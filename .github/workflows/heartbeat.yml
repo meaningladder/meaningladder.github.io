@@ -2,7 +2,8 @@
 #
 # The daily job runs at 06:17 and 08:47 UTC and makes today + tomorrow. The
 # earliest time zone (UTC+14) reaches "tomorrow" at 10:00 UTC, so by 09:37
-# all three of tomorrow's files must be served by GitHub Pages. If one isn't,
+# tomorrow's file must be served by GitHub Pages (one ladder a day since
+# 2026-12-02, so any one level's file is enough). If none is,
 # this run fails and GitHub emails the repo owner. Players are never stuck
 # (the browser falls back to the seeded puzzle), but they'd lose the AI theme.
 name: Heartbeat
