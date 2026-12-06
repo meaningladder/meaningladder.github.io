@@ -1,0 +1,23 @@
+{
+  "date": "2026-12-07",
+  "gameNumber": 37,
+  "level": "hard",
+  "start": "instrument",
+  "goal": "employee",
+  "par": 5,
+  "theme": "Daily ladder",
+  "teaser": "",
+  "source": "seeded",
+  "graphVersion": 1,
+  "stepLimit": 10,
+  "twoWay": true,
+  "route": [
+    "instrument",
+    "tool",
+    "use",
+    "employ",
+    "workers",
+    "employee"
+  ],
+  "reasons": []
+}
