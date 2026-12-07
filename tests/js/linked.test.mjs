@@ -1,4 +1,4 @@
-// One clue-driven game (Daily and Unlimited): a ConceptNet link clue per rung,
+// The clue-driven game: a ConceptNet link clue per rung,
 // or "N letters, starts with X" where the planned step has no clean link.
 // Only shortest-path words that fit the clue count.
 // Run: node --test "tests/js/*.test.mjs"
@@ -6,7 +6,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
-import { ladderAt, practicePuzzle } from "../../js/data.js";
+import { ladderAt } from "../../js/data.js";
 import {
   linkedGame, linkedGuess, linkedHint, linkedRung, linkedStart, linkedSubmit, linkedToGoal, plannedNext, rungClue, shownLetters,
 } from "../../js/logic.js";
@@ -213,10 +213,25 @@ test("a link on the goal step counts for nothing: the goal plays itself", () => 
 });
 
 // ---- the real word map
+// A puzzle from a seed (deterministic), with guideRoute's route: the shortest
+// one with the most clean link clues. Once Unlimited mode; now a test fixture.
+function practicePuzzle(ladder, level, seed) {
+  const band = levelBand(level, ladder.config);
+  const s = seededLinkedPuzzle(ladder, `practice-${seed}`, band);
+  const dist = distancesToGoal(ladder.reverse, ladder.words.length, ladder.index.get(s.goal));
+  const route = guideRoute(ladder.neighbors, dist, ladder.linked, ladder.index.get(s.start));
+  return {
+    date: null, gameNumber: null, level, start: s.start, goal: s.goal, par: s.par,
+    route: route.map((i) => ladder.words[i]),
+    source: "practice",
+    graphVersion: ladder.config.graphVersion, stepLimit: ladder.config.stepLimit, twoWay: Boolean(ladder.config.twoWay),
+  };
+}
+
 const ladder = realLadder();
 const made = Object.fromEntries(["easy", "medium", "hard"].map((lv) => [lv, practicePuzzle(ladder, lv, 12345)]));
 
-test("Unlimited puzzles store a shortest route, par 3/4/5, every step legal and one rung closer", () => {
+test("seeded puzzles store a shortest route, par 3/4/5, every step legal and one rung closer", () => {
   for (const [lv, par] of [["easy", 3], ["medium", 4], ["hard", 5]]) {
     const p = made[lv];
     assert.equal(p.par, par, lv);
