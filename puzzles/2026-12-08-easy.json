@@ -1,0 +1,21 @@
+{
+  "date": "2026-12-08",
+  "gameNumber": 38,
+  "level": "easy",
+  "start": "rock",
+  "goal": "track",
+  "par": 3,
+  "theme": "Daily ladder",
+  "teaser": "",
+  "source": "seeded",
+  "graphVersion": 1,
+  "stepLimit": 10,
+  "twoWay": true,
+  "route": [
+    "rock",
+    "music",
+    "song",
+    "track"
+  ],
+  "reasons": []
+}
