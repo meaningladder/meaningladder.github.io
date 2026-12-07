@@ -1,5 +1,5 @@
 // Loading data over the network, and saving progress in the browser.
-import { buildReverse, distancesToGoal, guideRoute } from "./logic.js";
+import { buildReverse } from "./logic.js";
 import { DEFAULT_STEP_LIMIT, LEVELS, candidatePool, dropLinks, cutNeighbors, dropSteps, relKey, twoWayNeighbors, excludedWords, gameNumber, inDegrees, informativeKeys, levelBand, puzzleFile, rulesFor, seedBase, seededLinkedPuzzle } from "./seeded.js";
 
 async function getJson(url) {
@@ -136,7 +136,7 @@ function viewOf(base, rules) {
   return view;
 }
 
-// The rules for a date (null = the newest rules, used by Unlimited).
+// The rules for a date (null = the newest rules).
 export const ladderAt = (base, dateStr) => viewOf(base, rulesFor(base.config, dateStr));
 
 // The rules a puzzle was made under. Daily puzzles go by date; the file's own
@@ -184,29 +184,6 @@ export async function loadDailyPuzzle(base, dateStr, level) {
     source: "seeded", graphVersion: config.graphVersion, stepLimit: config.stepLimit, twoWay: Boolean(config.twoWay),
   };
 }
-
-// Unlimited: a random seed fed through the same linked generator, at the
-// level the player picked.
-export async function makePracticePuzzle(base, level) {
-  await ensureWidth(base, rulesFor(base.config, null).stepLimit ?? DEFAULT_STEP_LIMIT);
-  return practicePuzzle(ladderAt(base, null), level, crypto.getRandomValues(new Uint32Array(1))[0]);
-}
-
-// An Unlimited puzzle from a seed (deterministic), with guideRoute's route:
-// the shortest one with the most clean link clues.
-export function practicePuzzle(ladder, level, seed) {
-  const band = levelBand(level, ladder.config);
-  const s = seededLinkedPuzzle(ladder, `practice-${seed}`, band);
-  const dist = distancesToGoal(ladder.reverse, ladder.words.length, ladder.index.get(s.goal));
-  const route = guideRoute(ladder.neighbors, dist, ladder.linked, ladder.index.get(s.start));
-  return {
-    date: null, gameNumber: null, level, start: s.start, goal: s.goal, par: s.par,
-    route: route.map((i) => ladder.words[i]),
-    theme: "Unlimited ladder", teaser: `Level: ${band.label}.`, source: "practice",
-    graphVersion: ladder.config.graphVersion, stepLimit: ladder.config.stepLimit, twoWay: Boolean(ladder.config.twoWay),
-  };
-}
-
 
 // ------------------------------------------------------------ storage
 // localStorage can throw (private mode, storage full, blocked cookies), so

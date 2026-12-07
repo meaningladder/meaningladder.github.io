@@ -13,7 +13,7 @@ Since **2026-12-02 every day has one ladder**, and its level rotates Easy,
 Medium, Hard by day (`oneLevelFrom` in `puzzle_config.json`; `daily_levels` in
 `scripts/ladder_core.py`, `dailyLevels` in `js/seeded.js`). Nov 1 to Dec 1 keep their
 three ladders each. Solving the day's ladder keeps your streak alive. Unlimited
-mode still lets you pick any of the three levels. Puzzle files
+mode was removed on 2026-12-06. Puzzle files
 are `puzzles/YYYY-MM-DD-<level>.json` (`puzzle_filename` in
 `scripts/generate_puzzle.py`, `puzzleFile` in `js/seeded.js`).
 
@@ -34,8 +34,7 @@ wiped once (storage schema 8, so streaks and stats restart); preferences stay.
 The service worker cache is `meaning-ladder-5`. With one era there is no "New
 rules" notice and no "classic rules" label.
 
-**How a rung plays (daily and Unlimited, the same code: `linkedSubmit` in
-js/logic.js).** Each rung shows one clue for the next word on a shortest route:
+**How a rung plays (`linkedSubmit` in js/logic.js).** Each rung shows one clue for the next word on a shortest route:
 
 - If the step has a clean ConceptNet link, the clue is that link
   ("coal IS USED FOR ..."; `linkClue`).
@@ -61,9 +60,6 @@ visible link clues).
 **Points.** `min(100, round(100 × par / moves))`; giving up scores 0. The score
 shows on the result card, in the share text ("🥈 80 pts"), on the home level
 buttons, and as an average per level in stats.
-
-**Unlimited** is the same clue game in the browser only, on seeded puzzles
-with the same three levels.
 
 **The staircase.** Climbed rungs are colored by height, not by distance: the
 start is a red sliver and each rung up is greener and fuller, up to a full

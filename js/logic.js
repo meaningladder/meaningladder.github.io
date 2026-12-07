@@ -51,7 +51,7 @@ function pluralPair(a, b) {
 }
 
 // ------------------------------------------------------------ linked play
-// One game for Daily and Unlimited. Each rung shows a clue for the PLANNED
+// Each rung shows a clue for the PLANNED
 // next word: its ConceptNet link to the current word (linkClue) when that
 // link is clean, else "N letters, starts with X". A word counts when it is a
 // legal step, one rung closer, and fits the clue (same relation and
