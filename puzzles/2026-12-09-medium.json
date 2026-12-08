@@ -1,0 +1,22 @@
+{
+  "date": "2026-12-09",
+  "gameNumber": 39,
+  "level": "medium",
+  "start": "invitation",
+  "goal": "phone",
+  "par": 4,
+  "theme": "Daily ladder",
+  "teaser": "",
+  "source": "seeded",
+  "graphVersion": 1,
+  "stepLimit": 10,
+  "twoWay": true,
+  "route": [
+    "invitation",
+    "request",
+    "asking",
+    "call",
+    "phone"
+  ],
+  "reasons": []
+}
