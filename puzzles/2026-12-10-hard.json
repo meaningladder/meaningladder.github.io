@@ -1,0 +1,23 @@
+{
+  "date": "2026-12-10",
+  "gameNumber": 40,
+  "level": "hard",
+  "start": "batsman",
+  "goal": "grain",
+  "par": 5,
+  "theme": "Daily ladder",
+  "teaser": "",
+  "source": "seeded",
+  "graphVersion": 1,
+  "stepLimit": 10,
+  "twoWay": true,
+  "route": [
+    "batsman",
+    "butcher",
+    "meat",
+    "food",
+    "feed",
+    "grain"
+  ],
+  "reasons": []
+}
