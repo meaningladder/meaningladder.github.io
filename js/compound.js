@@ -3,6 +3,7 @@
 // "patchwork"). Any length counts; no par is shown. Data: data/compounds_v1.json
 // (versioned and cached forever by sw.js: a rebuilt graph must ship as _v2).
 import { fnv1a32, mulberry32 } from "./seeded.js";
+import { hintOrder } from "./logic.js";
 
 const FAMILIAR = 0.5; // per million: the hidden planned route only uses links at least this common
 const SEP = [" ", "-", ""]; // open, hyphen, closed (OPEN/HYPHEN/CLOSED in build_compounds.py)
@@ -87,6 +88,14 @@ export const trend = (a, b) => (b < a ? "warmer" : b > a ? "colder" : "no closer
 export const nextSteps = (g, dist, cur) =>
   [...g.out[cur]].filter(([b]) => dist[b] === dist[cur] - 1).sort((x, y) => y[1][1] - x[1][1]).map(([b]) => b);
 
+// Hints show letters, never the whole word: up to 3 a step, fewer for short words.
+// The first letter is never shown, as in the meaning ladder.
+export const maxHints = (word) => Math.min(3, word.length - 1);
+export function hintMask(word, n) {
+  const shown = new Set(hintOrder(word).slice(0, Math.min(n, maxHints(word))));
+  return [...word].map((c, i) => (shown.has(i) ? c : "_")).join(" ");
+}
+
 // ------------------------------------------------------------ page
 function h(tag, props = {}, ...children) {
   const el = document.createElement(tag);
@@ -125,8 +134,11 @@ export async function playCompound(app, { date, store, header, live }) {
   p.dist ??= distTo(g, p.goal);
   let path = known ? saved.path.map((w) => g.index.get(w)) : [p.start];
   let over = Boolean(known && saved.over), gaveUp = Boolean(known && saved.gaveUp), msg = "";
+  let hints = known ? saved.hints ?? 0 : 0; // letters shown for the current step
 
-  const save = () => store.set(key, { goal: g.words[p.goal], path: path.map((i) => g.words[i]), over, gaveUp });
+  const save = () => store.set(key, { goal: g.words[p.goal], path: path.map((i) => g.words[i]), over, gaveUp, hints });
+  // The word hints spell out: the most familiar step closer from here, or undefined at a dead end.
+  const target = () => nextSteps(g, p.dist, path.at(-1))[0];
 
   function submit(word) {
     word = word.trim().toLowerCase();
@@ -136,6 +148,7 @@ export async function playCompound(app, { date, store, header, live }) {
     if (verdict === "ok") {
       const b = g.index.get(word);
       path.push(b);
+      hints = 0;
       msg = `✓ ${joined(g, cur, b)}: ${trend(p.dist[cur], p.dist[b])}`;
       if (b === p.goal) { over = true; msg = `You made it in ${path.length - 1} compounds.`; }
       save();
@@ -148,15 +161,17 @@ export async function playCompound(app, { date, store, header, live }) {
 
   function back() {
     if (path.length > 1) path.pop();
+    hints = 0;
     msg = "";
     save();
     draw();
   }
 
-  // The next word on a shortest way from here (the goal's distances cover every link).
+  // One more letter of a word one step closer; at most maxHints a step.
   function hint() {
-    const b = nextSteps(g, p.dist, path.at(-1))[0];
-    msg = b === undefined ? "The goal can't be reached from here: go back." : `Try: ${joined(g, path.at(-1), b)}`;
+    const b = target();
+    if (b === undefined) msg = "The goal can't be reached from here: go back.";
+    else if (hints < maxHints(g.words[b])) { hints++; msg = ""; save(); }
     draw();
   }
 
@@ -170,6 +185,8 @@ export async function playCompound(app, { date, store, header, live }) {
 
   function draw() {
     const cur = path.at(-1);
+    const b = over ? undefined : target();
+    const left = b === undefined ? 0 : maxHints(g.words[b]) - hints;
     if (over && !msg) msg = gaveUp ? "Here's one way there." : `You made it in ${path.length - 1} compounds.`;
     const rows = [h("li", { class: `bar${cur === p.goal ? " latest" : ""}` },
       h("span", {}, g.words[p.goal], h("span", { class: "tag" }, "goal")))];
@@ -190,14 +207,15 @@ export async function playCompound(app, { date, store, header, live }) {
       header(),
       h("p", { class: "status" }, `${g.words[p.start]} to ${g.words[p.goal]} · any route`),
       over ? null : h("p", { class: "clue" }, h("span", { class: "clue-label" }, "Next word: "),
-        h("b", {}, `${g.words[cur]} ___`)),
+        h("b", {}, hints && b !== undefined ? `${g.words[cur]} + ${hintMask(g.words[b], hints)}` : `${g.words[cur]} ___`)),
       h("ol", { class: "ladder", "aria-label": `Ladder from ${g.words[p.start]} up to ${g.words[p.goal]}` }, rows),
       h("div", { class: "feedback", "aria-live": "polite" }, msg ? h("p", { class: "muted" }, msg) : null),
       over ? null : h("form", { class: "guess", onSubmit: (e) => { e.preventDefault(); submit(input.value); } },
         h("div", { class: "field" }, input), h("button", { type: "submit", class: "btn go" }, "Go")),
       h("div", { class: "actions" },
         over || path.length < 2 ? null : h("button", { class: "btn btn-quiet", onClick: back }, "Back"),
-        over ? null : h("button", { class: "btn btn-quiet", onClick: hint }, "Hint"),
+        over ? null : h("button", { class: "btn btn-quiet", onClick: hint, disabled: b !== undefined && left < 1 },
+          b === undefined ? "Hint" : `Hint (${left} left)`),
         over ? null : h("button", { class: "btn btn-quiet", onClick: giveUp }, "Give up"),
         over ? h("a", { class: "btn", href: "#/" }, "Back to home") : null)].filter(Boolean)); // replaceChildren would print null as text
     if (!over) input.focus();

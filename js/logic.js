@@ -206,7 +206,7 @@ export function linkedRung(game, state) {
 
 // Letter positions hints reveal: every one but the first, shuffled. Seeded by
 // the word so a reload, and every player on the daily, gets the same letters.
-function hintOrder(word) {
+export function hintOrder(word) {
   const order = [...word].map((_, i) => i).slice(1);
   const rand = mulberry32(fnv1a32(word));
   for (let i = order.length - 1; i > 0; i--) {

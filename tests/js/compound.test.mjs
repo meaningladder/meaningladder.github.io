@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { makeGraph, dailyPuzzle, distTo, pickPuzzle, judge, joined, nextSteps, warmth, trend } from "../../js/compound.js";
+import { makeGraph, dailyPuzzle, distTo, pickPuzzle, judge, joined, nextSteps, warmth, trend, hintMask, maxHints } from "../../js/compound.js";
 
 // pumpkin -> patch -> work -> out. patch -> kit -> work is a detour that still
 // arrives; patch -> up is real but leads nowhere.
@@ -53,4 +53,14 @@ test("dailyPuzzle: same ladder all day, a ladder every day of the year", () => {
     const p = dailyPuzzle(real, new Date(Date.UTC(2027, 0, 1 + d)).toISOString().slice(0, 10));
     assert.equal(p.dist[p.start], p.par);
   }
+});
+
+test("hints show one more letter each, at most 3, never the first or the whole word", () => {
+  const masks = [1, 2, 3, 4].map((n) => hintMask("patch", n));
+  const shown = (m) => m.split(" ").filter((c) => c !== "_").length;
+  assert.deepEqual(masks.map(shown), [1, 2, 3, 3]); // a 4th hint shows nothing new
+  assert.ok(masks.every((m) => m.startsWith("_")));
+  assert.ok(masks[1].split(" ").every((c, i) => c === "_" || c === masks[2].split(" ")[i])); // letters stay put
+  assert.equal(maxHints("patch"), 3);
+  assert.equal(maxHints("up"), 1); // "_ p": the word is never spelled out
 });
