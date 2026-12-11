@@ -9,7 +9,7 @@
 //   #/compound/12     day #12's compound ladder
 // For testing: ?today=YYYY-MM-DD pretends it's that date (local view only).
 
-import { ladderFor, loadConfig, loadDailyPuzzle, loadLadder, migrateStorage, readyFor, store } from "./data.js";
+import { FIRST_DAY, ladderFor, loadConfig, loadDailyPuzzle, loadLadder, migrateStorage, readyFor, store } from "./data.js";
 import {
   addDays, computeStats, localDateStr, rankFill, stairStep, triedOrder, medalFor, pointsFor, resultPoints, shareSquares, shareText,
   classicLabel, isClassicDay, newestEra, playedDates, rulesNoticeDue, rulesNoticeText, betterMedal, resultMedal, scoreOf,
@@ -349,7 +349,7 @@ async function showArchive() {
 
   // Past days, newest first, grouped by month; today lives on the home screen.
   const months = [];
-  for (let d = addDays(t, -1); d >= config.launchDate; d = addDays(d, -1)) {
+  for (let d = addDays(t, -1); d >= config.launchDate && d >= FIRST_DAY; d = addDays(d, -1)) {
     const month = fmt(d, { month: "long", year: "numeric" });
     if (months.at(-1)?.month !== month) months.push({ month, days: [] });
     months.at(-1).days.push(archiveDay(d, config, results));
@@ -362,7 +362,7 @@ async function showArchive() {
   // up front so a top-100 archive day doesn't feel like a bug.
   const newest = newestEra(config);
   const before = newest && addDays(newest.from, -1);
-  const classicNote = newest && t >= newest.from && isClassicDay(config, config.launchDate) && h("p", { class: "archive-note" },
+  const classicNote = newest && t >= newest.from && isClassicDay(config, FIRST_DAY) && h("p", { class: "archive-note" },
     `Games before ${fmt(newest.from, { month: "long", day: "numeric" })} use classic rules: `
     + `each step may be any of the previous word's ${rulesFor(config, before).stepLimit} closest words.`);
   render(topbar("Previous games"), classicNote, ...months.map(({ month, days }) =>
@@ -378,6 +378,7 @@ async function showCompound(n) {
   const num = gameNumberOrNull(date, config);
   const header = () => topbar(num && date !== today() ? `compound #${num}` : "compound ladder");
   document.title = `Compound ladder${num ? ` #${num}` : ""} \u00b7 Meaning Ladder`;
+  if (date < FIRST_DAY) return location.replace("#/"); // November's games are gone
   if (date > today() || !num) {
     render(header(), h("p", { class: "boot" }, `That compound ladder isn't out yet.`));
     return;
@@ -435,6 +436,7 @@ async function showGame(n, level) {
   const { config } = ladder;
 
   const date = dateOfGame(n, config);
+  if (date < FIRST_DAY) return location.replace("#/"); // November's games are gone
   if (n < 1 || date > today()) {
     render(topbar("meaning ladder"), h("p", { class: "boot" }, `That game isn't out yet. It unlocks on ${longDate(date)}.`));
     return;

@@ -240,6 +240,17 @@ export function migrateStorage() {
   store.set("schema", 8);
   // Unlimited is gone (2026-12-06): drop its saves on every load, for every player.
   for (const key of store.keys("practice")) store.remove(key);
+  // November's games are gone (user's call, 2026-12-11): drop their saves and results too.
+  for (const key of [...store.keys("game:"), ...store.keys("compound:")]) {
+    if (key.split(":")[1] < FIRST_DAY) store.remove(key);
+  }
+  const results = store.get("results");
+  if (results && Object.keys(results).some((k) => k < FIRST_DAY)) {
+    store.set("results", Object.fromEntries(Object.entries(results).filter(([k]) => k >= FIRST_DAY)));
+  }
 }
+
+// The oldest day anyone can open or see; game numbers still count from launchDate.
+export const FIRST_DAY = "2026-12-01";
 
 export { LEVELS };

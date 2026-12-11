@@ -48,9 +48,9 @@ test("schema 8 wipes games and results once, keeps prefs", () => {
   assert.equal(store.get("results"), null);
   assert.equal(store.get("seenHelp"), true);
   assert.equal(store.get("schema"), 8);
-  store.set("results", { "2026-11-19:easy": { status: "won", steps: 3, par: 3 } });
+  store.set("results", { "2026-12-03:easy": { status: "won", steps: 3, par: 3 } });
   migrateStorage();
-  assert.ok(store.get("results")["2026-11-19:easy"]);
+  assert.ok(store.get("results")["2026-12-03:easy"]);
 });
 
 test("nothing stored: migration only sets the schema", () => {
@@ -66,4 +66,16 @@ test("Unlimited saves go even for players already on schema 8; daily saves stay"
   store.set("compound:2026-12-10", { goal: "bow", path: ["rain"], over: false, gaveUp: false });
   migrateStorage();
   assert.deepEqual(store.keys().sort(), ["compound:2026-12-10", "game:2026-12-01:easy", "schema"]);
+});
+
+test("November is gone: its saves and results go, December's stay", () => {
+  store.set("schema", 8);
+  store.set("game:2026-11-30:hard", game("hard"));
+  store.set("game:2026-12-01:easy", game("easy"));
+  store.set("compound:2026-11-20", { goal: "bow", path: ["rain"], over: true, gaveUp: false });
+  store.set("compound:2026-12-02", { goal: "bow", path: ["rain"], over: false, gaveUp: false });
+  store.set("results", { "2026-11-30:hard": { status: "won" }, "2026-12-01:easy": { status: "won" } });
+  migrateStorage();
+  assert.deepEqual(store.keys().sort(), ["compound:2026-12-02", "game:2026-12-01:easy", "results", "schema"]);
+  assert.deepEqual(Object.keys(store.get("results")), ["2026-12-01:easy"]);
 });
