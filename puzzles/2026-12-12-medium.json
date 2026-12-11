@@ -1,0 +1,27 @@
+{
+  "date": "2026-12-12",
+  "gameNumber": 42,
+  "level": "medium",
+  "start": "celebrity",
+  "goal": "orbit",
+  "par": 4,
+  "theme": "Red carpets to cosmos",
+  "teaser": "Trade the red carpet for cosmic circles on a journey from the famous to the far-out.",
+  "source": "ai",
+  "graphVersion": 1,
+  "stepLimit": 10,
+  "twoWay": true,
+  "route": [
+    "celebrity",
+    "star",
+    "galaxy",
+    "planet",
+    "orbit"
+  ],
+  "reasons": [
+    "A celebrity is often called a star.",
+    "A galaxy contains stars.",
+    "Planets are found in galaxies.",
+    "A planet follows an orbit."
+  ]
+}
