@@ -5,12 +5,12 @@
 //   everything else (page, code, styles, config, puzzles)    -> network first,
 //                                                               cache only as an offline fallback
 // Only same-origin GET requests are touched.
-const CACHE = "meaning-ladder-5"; // -5: clue-driven game, puzzles re-made (-4: night-climb theme removed, Nunito back)
+const CACHE = "meaning-ladder-6"; // -6: compound ladder added (-5: clue-driven game, puzzles re-made (-4: night-climb theme removed, Nunito back))
 // The app shell, saved at install. The page that registers the worker was
 // fetched before the worker existed, so without this the very first visit
 // could never reload offline. Still network-first: these only serve offline.
 const SHELL = ["./", "style.css", "puzzle_config.json", "assets/fonts/nunito-latin-wght.woff2",
-  "js/game.js", "js/data.js", "js/logic.js", "js/seeded.js", "js/icons.js"];
+  "js/game.js", "js/data.js", "js/logic.js", "js/seeded.js", "js/icons.js", "js/compound.js"];
 const VERSIONED = /\/data\/[a-z_]+_v\d+[a-z_]*\.(bin|json)$/;
 
 self.addEventListener("install", (event) => {

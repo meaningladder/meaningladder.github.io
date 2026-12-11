@@ -209,17 +209,6 @@ button:disabled { cursor: not-allowed; opacity: var(--disabled); }
 .card .sub { color: var(--muted); font-size: var(--fs-sm); margin-top: 2px; }
 .card .note { margin-top: 10px; font-size: var(--fs-sm); }
 
-.week { list-style: none; padding: 0; margin: 16px 0 0; display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; }
-.chip {
-  width: 100%; aspect-ratio: 1 / 1.15; display: grid; place-content: center; gap: 0;
-  border: 1px solid var(--line); border-radius: var(--r-control); background: transparent;
-  font-size: var(--fs-xs); color: var(--muted); padding: 0; line-height: 1.15; text-decoration: none;
-}
-.chip b { font-size: var(--fs-base); color: var(--text); font-weight: 700; }
-.chip.played { background: var(--track); }
-.chip.won { background: var(--near); border-color: transparent; }
-.chip:disabled, .chip[aria-disabled="true"] { opacity: var(--disabled); cursor: default; }
-.chip-mark { height: 16px; display: grid; place-items: center; }
 
 .credits { text-align: center; font-size: var(--fs-xs); color: var(--muted); margin-top: 14px; }
 .home-foot { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 18px; margin-top: 10px; }
@@ -417,9 +406,9 @@ button:disabled { cursor: not-allowed; opacity: var(--disabled); }
 .actions { display: flex; gap: 8px; justify-content: center; margin-top: 16px; }
 
 /* "You are here", the same everywhere: the current rung (path bar and
-   header pill), the current level and today's chip. Elements keep their 1px
+   header pill) and the current level. Elements keep their 1px
    border and an inset ring adds the second pixel, so nothing shifts. */
-.bar.latest, .levels.compact .level-btn.current, .chip.today {
+.bar.latest, .levels.compact .level-btn.current {
   border-color: var(--strong); box-shadow: inset 0 0 0 1px var(--strong);
 }
 
@@ -490,20 +479,15 @@ dialog .dialog-actions { display: flex; gap: 8px; justify-content: flex-end; mar
 .medal-bronze { background: var(--bronze-bg); color: var(--bronze-fg); }
 .medal-gaveUp { color: var(--muted); }
 .with-badge { display: inline-flex; align-items: center; gap: 8px; }
-.chip.won .medal-badge { box-shadow: 0 0 0 1.5px var(--surface); }
-a.chip { transition: transform var(--dur-fast) ease; }
-a.chip:active { transform: scale(0.95); }
-@media (hover: hover) { a.chip:hover { border-color: var(--strong); } }
 
-/* ------------------------------------------------------------ archive calendar */
+/* ------------------------------------------------------------ archive list */
 .archive-note { margin-top: 12px; color: var(--muted); font-size: var(--fs-sm); }
 .month { margin-top: 18px; }
-.month-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
-.month-head h2 { font-size: var(--fs-md); font-weight: 800; }
-.weekdays { margin-top: 10px; font-size: var(--fs-xs); color: var(--muted); text-align: center; font-weight: 700; }
-.month .week { margin-top: 6px; }
-.month .chip { aspect-ratio: 1 / 1; }
-.week .pad { visibility: hidden; }
+.month h2 { font-size: var(--fs-md); font-weight: 800; }
+.days { list-style: none; padding: 0; margin: 6px 0 0; display: grid; gap: 12px; }
+.day-date { font-size: var(--fs-sm); color: var(--muted); }
+.day-date b { color: var(--text); }
+.levels.two { grid-template-columns: 1fr 1fr; margin-top: 6px; }
 
 /* ------------------------------------------------------------ loading skeleton */
 .skeleton { display: grid; gap: 10px; padding-top: 6px; }

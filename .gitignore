@@ -6,3 +6,6 @@ __pycache__/
 # Claude Code agent worktrees (local only)
 .claude/worktrees/
 graphify-out/
+
+# Datamuse answers for build_compounds.py (rebuildable)
+scripts/cache/

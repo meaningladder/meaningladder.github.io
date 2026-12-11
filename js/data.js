@@ -238,6 +238,8 @@ export function migrateStorage() {
     store.remove("results");
   }
   store.set("schema", 8);
+  // Unlimited is gone (2026-12-06): drop its saves on every load, for every player.
+  for (const key of store.keys("practice")) store.remove(key);
 }
 
 export { LEVELS };
