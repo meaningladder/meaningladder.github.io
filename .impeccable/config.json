@@ -11,6 +11,15 @@
         ],
         "createdAt": "2026-11-19T20:07:09.309Z",
         "reason": "Claude: index.html has no marquee, scroll or animation markup (grep found none); same false positive ignored on 2026-11-17, dropped by the theme revert"
+      },
+      {
+        "rule": "marquee",
+        "value": "*",
+        "files": [
+          "compound.html"
+        ],
+        "createdAt": "2026-12-10T19:33:33.862Z",
+        "reason": "Claude triage: only infinite animation is the pre-existing .sk::after loading-skeleton shimmer in shared style.css (line 514), not a marquee; compound.html uses no skeleton"
       }
     ]
   }

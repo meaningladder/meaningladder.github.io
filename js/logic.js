@@ -586,7 +586,6 @@ export function rulesNoticeDue(config, today, dates, seen) {
 }
 
 // "4, 5 and 6"
-const listJoin = (xs) => (xs.length < 2 ? xs.join("") : `${xs.slice(0, -1).join(", ")} and ${xs[xs.length - 1]}`);
 
 // Body text of the notice, comparing the newest era with the one before it.
 // dayText formats a "YYYY-MM-DD" date: the DOM side owns the player's
@@ -606,11 +605,10 @@ export function rulesNoticeText(config, dayText, levelOrder = ["easy", "medium",
   const before = pars(old);
   if (now.length && now.join() !== before.join()) {
     const longer = before.length === now.length && now.every((p, i) => p >= before[i]);
-    // Name the levels: two levels can share a par (Medium and Hard are both 5),
-    // and "par is 4, 5 and 5" wouldn't say which is which.
-    const named = levelOrder.filter((lv) => newest.levels?.[lv]?.par != null)
-      .map((lv, i) => `${i ? "" : "par "}${newest.levels[lv].par} for ${newest.levels[lv].label ?? lv[0].toUpperCase() + lv.slice(1)}`);
-    parts.push(longer ? `Ladders are longer: ${listJoin(named)}.` : `Now ${listJoin(named)}.`);
+    // A range, never per level: players aren't told any ladder's difficulty.
+    const lo = Math.min(...now), hi = Math.max(...now);
+    const range = lo === hi ? `par ${lo}` : `par ${lo} to ${hi}`;
+    parts.push(longer ? `Ladders are longer: ${range}.` : `Now ${range}.`);
   }
   return parts.join(" ");
 }

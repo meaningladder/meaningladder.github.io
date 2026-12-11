@@ -57,3 +57,13 @@ test("nothing stored: migration only sets the schema", () => {
   migrateStorage();
   assert.deepEqual(store.keys(), ["schema"]);
 });
+
+test("Unlimited saves go even for players already on schema 8; daily saves stay", () => {
+  store.set("schema", 8);
+  store.set("practice:easy", game("easy"));
+  store.set("practice:hard", { kind: "practice" });
+  store.set("game:2026-12-01:easy", game("easy"));
+  store.set("compound:2026-12-10", { goal: "bow", path: ["rain"], over: false, gaveUp: false });
+  migrateStorage();
+  assert.deepEqual(store.keys().sort(), ["compound:2026-12-10", "game:2026-12-01:easy", "schema"]);
+});
