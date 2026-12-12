@@ -1,0 +1,29 @@
+{
+  "date": "2026-12-13",
+  "gameNumber": 43,
+  "level": "hard",
+  "start": "chicken",
+  "goal": "robot",
+  "par": 5,
+  "theme": "From farm to playroom",
+  "teaser": "Can a barnyard clucker wind up beeping in a playroom?",
+  "source": "ai",
+  "graphVersion": 1,
+  "stepLimit": 10,
+  "twoWay": true,
+  "route": [
+    "chicken",
+    "meat",
+    "animal",
+    "pet",
+    "toy",
+    "robot"
+  ],
+  "reasons": [
+    "Chicken is a type of meat.",
+    "Meat comes from an animal.",
+    "An animal kept for companionship is a pet.",
+    "A pet may play with a toy.",
+    "A robot can be a toy."
+  ]
+}
