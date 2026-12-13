@@ -1,0 +1,25 @@
+{
+  "date": "2026-12-14",
+  "gameNumber": 44,
+  "level": "easy",
+  "start": "palace",
+  "goal": "roof",
+  "par": 3,
+  "theme": "Royal heights",
+  "teaser": "Leave royal luxury behind and climb until there's nothing overhead but sky.",
+  "source": "ai",
+  "graphVersion": 1,
+  "stepLimit": 10,
+  "twoWay": true,
+  "route": [
+    "palace",
+    "castle",
+    "tower",
+    "roof"
+  ],
+  "reasons": [
+    "A castle can be a palace where royalty lives.",
+    "A castle often has a tower.",
+    "A tower has a roof at the top."
+  ]
+}
