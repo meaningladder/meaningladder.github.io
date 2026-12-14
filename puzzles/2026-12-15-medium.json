@@ -1,0 +1,27 @@
+{
+  "date": "2026-12-15",
+  "gameNumber": 45,
+  "level": "medium",
+  "start": "straw",
+  "goal": "painting",
+  "par": 4,
+  "theme": "From field to gallery",
+  "teaser": "Can a humble farm stalk find its way onto a gallery wall?",
+  "source": "ai",
+  "graphVersion": 1,
+  "stepLimit": 10,
+  "twoWay": true,
+  "route": [
+    "straw",
+    "wool",
+    "fabric",
+    "canvas",
+    "painting"
+  ],
+  "reasons": [
+    "Straw and wool are natural materials used for weaving.",
+    "Wool can be made into fabric.",
+    "Canvas is a sturdy type of fabric.",
+    "A painting can be made on canvas."
+  ]
+}
