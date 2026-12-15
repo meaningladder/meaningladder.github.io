@@ -1,0 +1,29 @@
+{
+  "date": "2026-12-16",
+  "gameNumber": 46,
+  "level": "hard",
+  "start": "clothes",
+  "goal": "refinery",
+  "par": 5,
+  "theme": "Threads to Oil",
+  "teaser": "Follow your outfit upstream until the trail starts smelling like crude oil.",
+  "source": "ai",
+  "graphVersion": 1,
+  "stepLimit": 10,
+  "twoWay": true,
+  "route": [
+    "clothes",
+    "garments",
+    "textile",
+    "factory",
+    "plant",
+    "refinery"
+  ],
+  "reasons": [
+    "Clothes are garments.",
+    "Garments are made from textile materials.",
+    "Textile materials are produced in a factory.",
+    "A factory is an industrial plant.",
+    "A refinery is a plant that processes substances such as crude oil."
+  ]
+}
