@@ -1,0 +1,25 @@
+{
+  "date": "2026-12-17",
+  "gameNumber": 47,
+  "level": "easy",
+  "start": "route",
+  "goal": "train",
+  "par": 3,
+  "theme": "Bound for rails",
+  "teaser": "Follow a winding journey until your next ride comes rumbling into view.",
+  "source": "ai",
+  "graphVersion": 1,
+  "stepLimit": 10,
+  "twoWay": true,
+  "route": [
+    "route",
+    "road",
+    "track",
+    "train"
+  ],
+  "reasons": [
+    "A route can follow a road.",
+    "A track is a special kind of road for rail vehicles.",
+    "A train runs on a track."
+  ]
+}
