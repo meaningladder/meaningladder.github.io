@@ -1,0 +1,22 @@
+{
+  "date": "2026-12-18",
+  "gameNumber": 48,
+  "level": "medium",
+  "start": "distributor",
+  "goal": "booth",
+  "par": 4,
+  "theme": "Daily ladder",
+  "teaser": "",
+  "source": "seeded",
+  "graphVersion": 1,
+  "stepLimit": 10,
+  "twoWay": true,
+  "route": [
+    "distributor",
+    "retailer",
+    "store",
+    "clerk",
+    "booth"
+  ],
+  "reasons": []
+}
