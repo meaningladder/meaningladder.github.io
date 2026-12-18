@@ -1,0 +1,23 @@
+{
+  "date": "2026-12-19",
+  "gameNumber": 49,
+  "level": "hard",
+  "start": "bowl",
+  "goal": "screenwriter",
+  "par": 5,
+  "theme": "Daily ladder",
+  "teaser": "",
+  "source": "seeded",
+  "graphVersion": 1,
+  "stepLimit": 10,
+  "twoWay": true,
+  "route": [
+    "bowl",
+    "fiesta",
+    "celebration",
+    "festival",
+    "film",
+    "screenwriter"
+  ],
+  "reasons": []
+}
