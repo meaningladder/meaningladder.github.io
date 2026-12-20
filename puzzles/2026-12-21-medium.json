@@ -1,0 +1,22 @@
+{
+  "date": "2026-12-21",
+  "gameNumber": 51,
+  "level": "medium",
+  "start": "chicken",
+  "goal": "mill",
+  "par": 4,
+  "theme": "Daily ladder",
+  "teaser": "",
+  "source": "seeded",
+  "graphVersion": 1,
+  "stepLimit": 10,
+  "twoWay": true,
+  "route": [
+    "chicken",
+    "meat",
+    "dairy",
+    "farm",
+    "mill"
+  ],
+  "reasons": []
+}
