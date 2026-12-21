@@ -1,0 +1,23 @@
+{
+  "date": "2026-12-22",
+  "gameNumber": 52,
+  "level": "hard",
+  "start": "recorder",
+  "goal": "punk",
+  "par": 5,
+  "theme": "Daily ladder",
+  "teaser": "",
+  "source": "seeded",
+  "graphVersion": 1,
+  "stepLimit": 10,
+  "twoWay": true,
+  "route": [
+    "recorder",
+    "audio",
+    "sound",
+    "music",
+    "rock",
+    "punk"
+  ],
+  "reasons": []
+}
