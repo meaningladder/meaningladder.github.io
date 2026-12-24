@@ -1,0 +1,23 @@
+{
+  "date": "2026-12-25",
+  "gameNumber": 55,
+  "level": "hard",
+  "start": "dad",
+  "goal": "harbour",
+  "par": 5,
+  "theme": "Daily ladder",
+  "teaser": "",
+  "source": "seeded",
+  "graphVersion": 1,
+  "stepLimit": 10,
+  "twoWay": true,
+  "route": [
+    "dad",
+    "father",
+    "hometown",
+    "town",
+    "cape",
+    "harbour"
+  ],
+  "reasons": []
+}
