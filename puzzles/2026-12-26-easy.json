@@ -1,0 +1,21 @@
+{
+  "date": "2026-12-26",
+  "gameNumber": 56,
+  "level": "easy",
+  "start": "statesman",
+  "goal": "activist",
+  "par": 3,
+  "theme": "Daily ladder",
+  "teaser": "",
+  "source": "seeded",
+  "graphVersion": 1,
+  "stepLimit": 10,
+  "twoWay": true,
+  "route": [
+    "statesman",
+    "politician",
+    "legislator",
+    "activist"
+  ],
+  "reasons": []
+}
