@@ -1,0 +1,22 @@
+{
+  "date": "2026-12-27",
+  "gameNumber": 57,
+  "level": "medium",
+  "start": "alcoholic",
+  "goal": "pepper",
+  "par": 4,
+  "theme": "Daily ladder",
+  "teaser": "",
+  "source": "seeded",
+  "graphVersion": 1,
+  "stepLimit": 10,
+  "twoWay": true,
+  "route": [
+    "alcoholic",
+    "drinking",
+    "water",
+    "salt",
+    "pepper"
+  ],
+  "reasons": []
+}
