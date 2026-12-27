@@ -1,0 +1,23 @@
+{
+  "date": "2026-12-28",
+  "gameNumber": 58,
+  "level": "hard",
+  "start": "ingredient",
+  "goal": "universe",
+  "par": 5,
+  "theme": "Daily ladder",
+  "teaser": "",
+  "source": "seeded",
+  "graphVersion": 1,
+  "stepLimit": 10,
+  "twoWay": true,
+  "route": [
+    "ingredient",
+    "component",
+    "element",
+    "dimension",
+    "infinite",
+    "universe"
+  ],
+  "reasons": []
+}
