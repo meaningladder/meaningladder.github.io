@@ -1,0 +1,21 @@
+{
+  "date": "2026-12-29",
+  "gameNumber": 59,
+  "level": "easy",
+  "start": "mill",
+  "goal": "machinery",
+  "par": 3,
+  "theme": "Daily ladder",
+  "teaser": "",
+  "source": "seeded",
+  "graphVersion": 1,
+  "stepLimit": 10,
+  "twoWay": true,
+  "route": [
+    "mill",
+    "factory",
+    "textile",
+    "machinery"
+  ],
+  "reasons": []
+}
