@@ -544,10 +544,12 @@ function makeCountdown() {
   cleanups.push(() => clearInterval(timer));
   return () => {
     const el = h("p", { class: "countdown", role: "timer", "aria-live": "off" }); // inside a live region: without "off" it is read out every second
+    // Real clock on purpose (even with ?today=). The next local midnight is fixed once: worked out again on every
+    // tick, it would always be a day away and never arrive.
+    const start = new Date();
+    const midnight = new Date(start.getFullYear(), start.getMonth(), start.getDate() + 1);
     const tick = () => {
-      // Real clock on purpose (even with ?today=): time to the next local midnight.
-      const now = new Date();
-      const ms = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1) - now;
+      const ms = midnight - new Date();
       if (ms <= 0) { el.replaceChildren("New ladders are ready! ", h("a", { href: "#/" }, "Play them")); return; }
       const sec = Math.floor(ms / 1000);
       const pad = (x) => String(x).padStart(2, "0");
@@ -839,11 +841,13 @@ migrateStorage(); // one-time move of pre-levels saves to the per-level format
 window.addEventListener("hashchange", route);
 // A phone that slept through midnight still shows yesterday: redraw the home screen for the new day.
 let drawnOn = today();
-document.addEventListener("visibilitychange", () => {
+function redrawForNewDay() {
   if (document.hidden || today() === drawnOn) return;
   drawnOn = today();
   if (["", "#/"].includes(location.hash)) route();
-});
+}
+document.addEventListener("visibilitychange", redrawForNewDay);
+setInterval(redrawForNewDay, 30000); // a screen that never went dark gets no visibilitychange
 route();
 
 // Offline play and instant repeat visits (sw.js). Pages is always https;
