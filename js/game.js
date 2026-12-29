@@ -218,12 +218,12 @@ async function route() {
 }
 
 function openScreen(hash) {
-  let m;
-  if ((m = hash.match(/^#\/game\/(\d+)\/([1-3]|easy|medium|hard)$/))) return showGame(Number(m[1]), m[2]);
-  if ((m = hash.match(/^#\/game\/(\d+)$/))) return openDay(Number(m[1]));
+  let m; // game numbers have at most 5 digits: a longer one has no date and would show "Invalid Date"
+  if ((m = hash.match(/^#\/game\/(\d{1,5})\/([1-3]|easy|medium|hard)$/))) return showGame(Number(m[1]), m[2]);
+  if ((m = hash.match(/^#\/game\/(\d{1,5})$/))) return openDay(Number(m[1]));
   if (hash === "#/archive") return showArchive();
   if (hash.startsWith("#/practice")) return location.replace("#/"); // old Unlimited links
-  if ((m = hash.match(/^#\/compound(?:\/(\d+))?$/))) return showCompound(m[1] && Number(m[1]));
+  if ((m = hash.match(/^#\/compound(?:\/(\d{1,5}))?$/))) return showCompound(m[1] && Number(m[1]));
   return showHome();
 }
 
