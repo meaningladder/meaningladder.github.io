@@ -601,7 +601,7 @@ function gameView(ladder, state, saveKey, date) {
   const tried = h("section", { class: "tried", hidden: true, "aria-label": "Wrong words for this rung" });
   const win = h("section", { class: "card win", hidden: true, "aria-live": "polite" });
   const ladderEl = h("ol", { class: "ladder", "aria-label": `Ladder from ${puzzle.start} up to ${puzzle.goal}` });
-  const hintBtn = h("button", { class: "btn btn-quiet", onClick: hint, title: "Shows one letter of the next word. Costs one move." }, "Hint");
+  const hintBtn = h("button", { class: "btn btn-quiet", onClick: hint, }, "Hint (costs 1 move)");
   const actions = h("div", { class: "actions" }, hintBtn);
 
   const menuWrap = gameMenu([
