@@ -490,6 +490,14 @@ function gameMenu(items) {
     }
   }
   menuBtn.addEventListener("click", () => openMenu(menu.hidden));
+  // role="menu" promises arrow keys to screen-reader and keyboard players.
+  menu.addEventListener("keydown", (e) => {
+    const step = { ArrowDown: 1, ArrowUp: -1 }[e.key];
+    if (!step) return;
+    e.preventDefault();
+    const all = [...menu.querySelectorAll("button:not(:disabled)")];
+    all[(all.indexOf(document.activeElement) + step + all.length) % all.length].focus();
+  });
   const onDocClick = (e) => { if (!wrap.contains(e.target)) openMenu(false); };
   const onKey = (e) => { if (e.key === "Escape" && !menu.hidden) { openMenu(false); menuBtn.focus(); } };
   document.addEventListener("click", onDocClick);
