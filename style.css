@@ -22,6 +22,7 @@
   --promo-bg: #3b332d;    /* pasApas button: the theme's dark brown */
   --muted: #6f6257;      /* 5.3:1 on the page (WCAG AA) */
   --line: #e4d9ca;        /* thin outlines */
+  --field: #9a8875;       /* the edge of a box you type in: 3:1 on the page */
   --strong: #3b332d;      /* the dark outline on the latest step */
   --accent: #a65f42;      /* terracotta, 4.7:1 behind cream button text */
   --accent-text: #fffaf3;
@@ -74,6 +75,7 @@
     --promo-bg: #262220;
     --muted: #a3968a;
     --line: #3a342f;
+    --field: #766a60;
     --strong: #efe6da;
     --accent: #e39573;
     --accent-text: #1d1a17;
@@ -276,7 +278,7 @@ button:disabled { cursor: not-allowed; opacity: var(--disabled); }
 .guess input {
   flex: 1; min-width: 0; width: 100%; min-height: 54px; padding: 0 16px;
   font: inherit; font-size: var(--fs-md); font-weight: 600; color: var(--text);
-  background: var(--surface); border: 1.5px solid var(--line); border-radius: var(--r-control);
+  background: var(--surface); border: 1.5px solid var(--field); border-radius: var(--r-control);
   outline: none;
 }
 .guess .field { position: relative; flex: 1; min-width: 0; display: flex; }
