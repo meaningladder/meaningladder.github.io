@@ -393,7 +393,7 @@ async function showCompound(n) {
     return;
   }
   render(header(), skeleton());
-  await playCompound(app, { date, store, header, live: () => token === routeToken, confirm: confirmGiveUp });
+  await playCompound(app, { date, num, store, header, live: () => token === routeToken, confirm: confirmGiveUp, shareBtn, countdown: makeCountdown() });
 }
 
 // A day's compound ladder as a row: status text and the action.
@@ -563,6 +563,10 @@ async function copyShare(text, toast) {
     box.select();
   }
 }
+
+// text(): built on the click, so it always tells the final result.
+const shareBtn = (text, toast) =>
+  h("button", { class: "btn", onClick: () => copyShare(text(), toast) }, icon("share-network", "btn-icon"), "Share result");
 
 // ------------------------------------------------------------ the game
 // Each rung shows a clue for the next word (see

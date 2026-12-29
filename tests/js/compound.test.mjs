@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { makeGraph, dailyPuzzle, distTo, pickPuzzle, judge, joined, nextSteps, warmth, trend, hintMask, maxHints } from "../../js/compound.js";
+import { makeGraph, dailyPuzzle, distTo, pickPuzzle, judge, joined, nextSteps, warmth, trend, hintMask, maxHints, shareText } from "../../js/compound.js";
 
 // pumpkin -> patch -> work -> out. patch -> kit -> work is a detour that still
 // arrives; patch -> up is real but leads nowhere.
@@ -63,4 +63,12 @@ test("hints show one more letter each, at most 3, never the first or the whole w
   assert.ok(masks[1].split(" ").every((c, i) => c === "_" || c === masks[2].split(" ")[i])); // letters stay put
   assert.equal(maxHints("patch"), 3);
   assert.equal(maxHints("up"), 1); // "_ p": the word is never spelled out
+});
+
+test("the share text shows one square per compound and never a word", () => {
+  const url = "https://meaningladder.github.io/#/compound/59";
+  const dists = [PATCH, WORK, OUT].map((i) => dist[i]);
+  assert.equal(shareText({ num: 59, dists, url }), `Compound Ladder #59\n3 compounds\n🟨🟩✅\n${url}`);
+  assert.equal(shareText({ num: 59, dists: [4, 0], url }), `Compound Ladder #59\n2 compounds\n⬜✅\n${url}`);
+  assert.equal(shareText({ num: 59, dists, gaveUp: true, url }), `Compound Ladder #59\nGave up\n${url}`);
 });
