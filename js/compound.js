@@ -97,6 +97,14 @@ export function hintMask(word, n) {
   return [...word].map((c, i) => (shown.has(i) ? c : "_")).join(" ");
 }
 
+// Spoiler-free share text: one square per compound, by how close it got to the goal, and no words.
+const SQUARE = { hot: "🟩", warm: "🟨", there: "✅" };
+export function shareText({ num, dists, gaveUp = false, url }) {
+  if (gaveUp) return `Compound Ladder #${num}\nGave up\n${url}`;
+  const n = dists.length;
+  return `Compound Ladder #${num}\n${n} compound${n === 1 ? "" : "s"}\n${dists.map((d) => SQUARE[warmth(d)[0]] ?? "⬜").join("")}\n${url}`;
+}
+
 // ------------------------------------------------------------ page
 function h(tag, props = {}, ...children) {
   const el = document.createElement(tag);
@@ -114,8 +122,9 @@ let graph = null; // loaded once per visit
 
 // Today's compound ladder, saved per date as words so a refresh keeps it.
 // header(): the screen's top bar; live(): false once the user has navigated away;
-// confirm(yes, no): asks before the ladder ends.
-export async function playCompound(app, { date, store, header, live, confirm }) {
+// confirm(yes, no): asks before the ladder ends; num: the day's number;
+// shareBtn(text, toast) and countdown(): the same share button and timer as the meaning ladder.
+export async function playCompound(app, { date, num, store, header, live, confirm, shareBtn, countdown }) {
   try {
     if (!graph) {
       graph = makeGraph(await (await getFile("data/compounds_v1.json", { ms: 60000 })).json());
@@ -164,7 +173,7 @@ export async function playCompound(app, { date, store, header, live, confirm }) 
     if (!bad) input.value = "";
     draw();
     if (bad) input.select();
-    if (over) actions.querySelector("a").focus(); // the box that had focus is gone
+    if (over) actions.firstElementChild.focus(); // the box that had focus is gone
   }
 
   function back() {
@@ -195,7 +204,7 @@ export async function playCompound(app, { date, store, header, live, confirm }) 
     bad = false;
     save();
     draw();
-    actions.querySelector("a").focus();
+    actions.firstElementChild.focus();
   }
 
   function draw() {
@@ -229,7 +238,9 @@ export async function playCompound(app, { date, store, header, live, confirm }) 
       over ? null : h("button", { class: "btn btn-quiet", onClick: hint, disabled: b !== undefined && left < 1 },
         b === undefined ? "Hint" : `Hint (${left} left)`),
       over ? null : h("button", { class: "btn btn-quiet", onClick: askGiveUp }, "Give up"),
-      over ? h("a", { class: "btn", href: "#/" }, "Back to home") : null].filter(Boolean)); // replaceChildren would print null as text
+      over ? shareBtn(result, toast) : null,
+      over ? h("a", { class: "btn btn-quiet", href: "#/" }, "Home") : null].filter(Boolean)); // replaceChildren would print null as text
+    if (over) after.replaceChildren(toast, countdown());
     if (!over) input.focus();
   }
 
@@ -245,6 +256,10 @@ export async function playCompound(app, { date, store, header, live, confirm }) 
   const form = h("form", { class: "guess", onSubmit: (e) => { e.preventDefault(); submit(input.value); } },
     h("div", { class: "field" }, input), h("button", { type: "submit", class: "btn go" }, "Go"));
   const actions = h("div", { class: "actions" });
-  app.replaceChildren(header(), hop, clue, ladder, feedback, form, actions);
+  const toast = h("p", { class: "toast", role: "status" });
+  const after = h("div", { class: "after" });
+  const result = () => shareText({ num, gaveUp, dists: path.slice(1).map((i) => p.dist[i]),
+    url: `${location.origin}${location.pathname}#/compound/${num}` });
+  app.replaceChildren(header(), hop, clue, ladder, feedback, form, actions, after);
   draw();
 }

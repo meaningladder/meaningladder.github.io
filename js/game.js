@@ -270,7 +270,7 @@ function archiveDay(date, config, results) {
 function todayRow(n, { r, inProgress }) {
   const medal = r?.status === "won" ? resultMedal(r) : null;
   const name = "Meaning ladder";
-  const sub = medal ? `${scoreOf(r)} moves · ${resultPoints(r)} pts` : r ? "Gave up" : inProgress ? "In progress" : "Not started";
+  const sub = medal ? `${scoreOf(r)} moves · ${resultPoints(r)} pts` : r ? "Gave up" : inProgress ? "In progress" : "Each step is close in meaning";
   const action = medal ? h("span", { class: "with-badge" }, medalBadge(medal.id, "xs"), medal.label)
     : h("span", { class: `cta${r ? " quiet" : ""}` }, r ? "See route" : inProgress ? "Resume" : "Play");
   return h("a", { class: `today-btn${medal ? " solved" : ""}`, href: `#/game/${n}`,
@@ -307,7 +307,8 @@ async function showHome() {
   const cs = compoundStatus(t);
   const compoundRow = n && h("a", { class: `today-btn${cs.solved ? " solved" : ""}`, href: "#/compound",
     "aria-label": `Today's compound ladder: ${cs.sub}` },
-    h("span", { class: "today-text" }, h("b", {}, "Compound ladder"), h("span", {}, cs.sub)),
+    h("span", { class: "today-text" }, h("b", {}, "Compound ladder"),
+      h("span", {}, cs.sub === "Not started" ? "Each step joins two words, like patchwork" : cs.sub)),
     h("span", { class: `cta${cs.over ? " quiet" : ""}` }, cs.cta));
 
   const daily = h("section", { class: "card daily-card", "aria-labelledby": "daily-title" },
@@ -340,9 +341,9 @@ async function showHome() {
       h("button", { class: "link-btn", onClick: () => showHelp() }, "How to play"),
       h("button", { class: "link-btn", onClick: showStats }, "Statistics")),
     // Plain words for people (and search engines) who don't know the game yet.
-    h("p", { class: "about" }, "Meaning Ladder is a free daily word puzzle. A new word ladder every day, ",
-      "climb from the start word to the goal one step at a time, ",
-      "each word close in meaning to the last. Play past days any time."),
+    h("p", { class: "about" }, "Meaning Ladder is a free daily word puzzle. ",
+      "Climb from the start word to the goal one step at a time, each word close in meaning to the last. ",
+      "There is a new ladder every day, and you can play past days any time."),
     // ConceptNet's license (CC BY-SA 4.0) asks for credit wherever it's used.
     h("p", { class: "credits" }, "Word links from ",
       h("a", { href: "https://conceptnet.io", rel: "noopener" }, "ConceptNet 5.7"), ", CC BY-SA 4.0."));
@@ -402,7 +403,7 @@ async function showCompound(n) {
     return;
   }
   render(header(), skeleton());
-  await playCompound(app, { date, store, header, live: () => token === routeToken, confirm: confirmGiveUp });
+  await playCompound(app, { date, num, store, header, live: () => token === routeToken, confirm: confirmGiveUp, shareBtn, countdown: makeCountdown() });
 }
 
 // A day's compound ladder as a row: status text and the action.
@@ -574,6 +575,10 @@ async function copyShare(text, toast) {
     box.select();
   }
 }
+
+// text(): built on the click, so it always tells the final result.
+const shareBtn = (text, toast) =>
+  h("button", { class: "btn", onClick: () => copyShare(text(), toast) }, icon("share-network", "btn-icon"), "Share result");
 
 // ------------------------------------------------------------ the game
 // Each rung shows a clue for the next word (see
@@ -773,7 +778,7 @@ function gameView(ladder, state, saveKey, date) {
       if (error) feedback.replaceChildren(h("p", { class: "error" }, error));
       else if (note) feedback.replaceChildren(h("p", { class: "muted" }, note));
       else if (missed) feedback.replaceChildren(h("p", { class: "miss" }, missed.text, srOnly(" It costs one move.")));
-      else feedback.replaceChildren(h("p", { class: "muted" }, `Which word comes after ${state.path[k]}?`));
+      else feedback.replaceChildren(); // the clue and the box already say what is wanted
     }
     renderWin();
   }

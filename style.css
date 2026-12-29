@@ -438,14 +438,15 @@ button:disabled { cursor: not-allowed; opacity: var(--disabled); }
 /* The recap: each step of the finished ladder, tap a step for the other words that worked. */
 .win .recap { text-align: left; margin: 8px auto 10px; padding-left: 1.4em; display: grid; gap: 4px; max-width: 34ch; }
 .win .btn-row { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin-top: 14px; }
-.win .countdown { margin-top: 14px; font-size: var(--fs-sm); color: var(--muted); }
-.win .countdown b { font-variant-numeric: tabular-nums; color: var(--text); }
+.win .countdown, .after .countdown { margin-top: 14px; font-size: var(--fs-sm); color: var(--muted); }
+.win .countdown b, .after .countdown b { font-variant-numeric: tabular-nums; color: var(--text); }
 .stats-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; margin-top: 16px; }
 .stat b { display: block; font-size: var(--fs-lg); font-weight: 800; font-variant-numeric: tabular-nums; }
 .stat span { font-size: var(--fs-xs); color: var(--muted); }
 .example-caption { margin-top: 12px; }
 .stats-note { margin-top: 14px; text-align: center; }
 .home-archive { margin-bottom: 14px; }
+.after { text-align: center; }
 .share-box { width: 100%; margin-top: 8px; font: inherit; }
 .toast { margin-top: 8px; font-size: var(--fs-sm); color: var(--muted); }
 .toast:empty { display: none; }
