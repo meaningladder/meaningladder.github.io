@@ -762,7 +762,7 @@ function gameView(ladder, state, saveKey, date) {
       if (error) feedback.replaceChildren(h("p", { class: "error" }, error));
       else if (note) feedback.replaceChildren(h("p", { class: "muted" }, note));
       else if (missed) feedback.replaceChildren(h("p", { class: "miss" }, missed.text, srOnly(" It costs one move.")));
-      else feedback.replaceChildren(h("p", { class: "muted" }, `Which word comes after ${state.path[k]}?`));
+      else feedback.replaceChildren(); // the clue and the box already say what is wanted
     }
     renderWin();
   }
