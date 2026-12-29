@@ -135,6 +135,7 @@ export async function playCompound(app, { date, store, header, live, confirm }) 
   p.dist ??= distTo(g, p.goal);
   let path = known ? saved.path.map((w) => g.index.get(w)) : [p.start];
   let over = Boolean(known && saved.over), gaveUp = Boolean(known && saved.gaveUp), msg = "";
+  let bad = false; // msg is a rejection: shown in the error colour, and the word stays selected
   let hints = known ? saved.hints ?? 0 : 0; // letters shown for the current step
 
   const save = () => store.set(key, { goal: g.words[p.goal], path: path.map((i) => g.words[i]), over, gaveUp, hints });
@@ -146,6 +147,7 @@ export async function playCompound(app, { date, store, header, live, confirm }) 
     if (!word || over) return;
     const cur = path.at(-1);
     const verdict = judge(g, p.dist, path, word);
+    bad = verdict !== "ok";
     if (verdict === "ok") {
       const b = g.index.get(word);
       path.push(b);
@@ -157,13 +159,18 @@ export async function playCompound(app, { date, store, header, live, confirm }) 
     else if (verdict === "repeat") msg = `"${word}" is already on your ladder.`;
     else if (verdict === "unknown") msg = `"${word}" isn't on the word map.`;
     else msg = `"${g.words[cur]} ${word}" isn't a compound we know.`;
+    if (!bad) input.value = "";
     draw();
+    if (bad) input.select();
+    if (over) actions.querySelector("a").focus(); // the box that had focus is gone
   }
 
   function back() {
     if (path.length > 1) path.pop();
     hints = 0;
     msg = "";
+    bad = false;
+    input.value = "";
     save();
     draw();
   }
@@ -171,19 +178,22 @@ export async function playCompound(app, { date, store, header, live, confirm }) 
   // One more letter of a word one step closer; at most maxHints a step.
   function hint() {
     const b = target();
+    bad = b === undefined;
     if (b === undefined) msg = "The goal can't be reached from here: go back.";
     else if (hints < maxHints(g.words[b])) { hints++; msg = ""; save(); }
     draw();
   }
 
-  const askGiveUp = () => confirm(giveUp, () => app.querySelector(".guess input")?.focus());
+  const askGiveUp = () => confirm(giveUp, () => input.focus());
 
   function giveUp() {
     over = true; gaveUp = true;
     while (path.at(-1) !== p.goal) path.push(nextSteps(g, p.dist, path.at(-1))[0]);
     msg = "Here's one way there.";
+    bad = false;
     save();
     draw();
+    actions.querySelector("a").focus();
   }
 
   function draw() {
@@ -204,25 +214,35 @@ export async function playCompound(app, { date, store, header, live, confirm }) 
       row.style.setProperty("--fill", `${fill}%`); // CSSOM, so the page's CSP allows it
       rows.push(row);
     }
-    const input = h("input", { "aria-label": "Next word", autocomplete: "off", autocapitalize: "none", spellcheck: "false",
-      placeholder: over ? "" : `${g.words[cur]} + …`, disabled: over });
-    app.replaceChildren(...[
-      header(),
-      h("p", { class: "status" }, `${g.words[p.start]} to ${g.words[p.goal]} · any route`),
-      over ? null : h("p", { class: "clue" }, h("span", { class: "clue-label" }, "Next word: "),
-        h("b", {}, hints && b !== undefined ? `${g.words[cur]} + ${hintMask(g.words[b], hints)}` : `${g.words[cur]} ___`)),
-      h("ol", { class: "ladder", "aria-label": `Ladder from ${g.words[p.start]} up to ${g.words[p.goal]}` }, rows),
-      h("div", { class: "feedback", "aria-live": "polite" }, msg ? h("p", { class: "muted" }, msg) : null),
-      over ? null : h("form", { class: "guess", onSubmit: (e) => { e.preventDefault(); submit(input.value); } },
-        h("div", { class: "field" }, input), h("button", { type: "submit", class: "btn go" }, "Go")),
-      h("div", { class: "actions" },
-        over || path.length < 2 ? null : h("button", { class: "btn btn-quiet", onClick: back }, "Back"),
-        over ? null : h("button", { class: "btn btn-quiet", onClick: hint, disabled: b !== undefined && left < 1 },
-          b === undefined ? "Hint" : `Hint (${left} left)`),
-        over ? null : h("button", { class: "btn btn-quiet", onClick: askGiveUp }, "Give up"),
-        over ? h("a", { class: "btn", href: "#/" }, "Back to home") : null)].filter(Boolean)); // replaceChildren would print null as text
+    hop.textContent = `${g.words[p.start]} to ${g.words[p.goal]} \u00b7 any route`;
+    clue.hidden = form.hidden = over;
+    if (!over) {
+      clueWord.textContent = hints && b !== undefined ? `${g.words[cur]} + ${hintMask(g.words[b], hints)}` : `${g.words[cur]} ___`;
+      input.placeholder = `${g.words[cur]} + …`;
+    }
+    ladder.replaceChildren(...rows);
+    feedback.replaceChildren(...(msg ? [h("p", { class: bad ? "error" : "muted" }, msg)] : []));
+    actions.replaceChildren(...[
+      over || path.length < 2 ? null : h("button", { class: "btn btn-quiet", onClick: back }, "Back"),
+      over ? null : h("button", { class: "btn btn-quiet", onClick: hint, disabled: b !== undefined && left < 1 },
+        b === undefined ? "Hint" : `Hint (${left} left)`),
+      over ? null : h("button", { class: "btn btn-quiet", onClick: askGiveUp }, "Give up"),
+      over ? h("a", { class: "btn", href: "#/" }, "Back to home") : null].filter(Boolean)); // replaceChildren would print null as text
     if (!over) input.focus();
   }
 
+  // Built once and updated in place: a rejected word stays in the box to be fixed, a phone keeps its
+  // keyboard open, and screen readers hear the feedback (a live region that is replaced is never read).
+  const hop = h("p", { class: "status" });
+  const clueWord = h("b", {});
+  const clue = h("p", { class: "clue", "aria-live": "polite" }, h("span", { class: "clue-label" }, "Next word: "), clueWord);
+  const ladder = h("ol", { class: "ladder", "aria-label": `Ladder from ${g.words[p.start]} up to ${g.words[p.goal]}` });
+  const feedback = h("div", { class: "feedback", "aria-live": "polite" });
+  const input = h("input", { "aria-label": "Next word", autocomplete: "off", autocapitalize: "none", autocorrect: "off",
+    spellcheck: "false", enterkeyhint: "go", maxlength: "30" });
+  const form = h("form", { class: "guess", onSubmit: (e) => { e.preventDefault(); submit(input.value); } },
+    h("div", { class: "field" }, input), h("button", { type: "submit", class: "btn go" }, "Go"));
+  const actions = h("div", { class: "actions" });
+  app.replaceChildren(header(), hop, clue, ladder, feedback, form, actions);
   draw();
 }
