@@ -9,7 +9,7 @@
 //   #/compound/12     day #12's compound ladder
 // For testing: ?today=YYYY-MM-DD pretends it's that date (local view only).
 
-import { FIRST_DAY, ladderFor, loadConfig, loadDailyPuzzle, loadLadder, migrateStorage, readyFor, store } from "./data.js";
+import { FIRST_DAY, ladderFor, loadConfig, loadDailyPuzzle, loadLadder, migrateStorage, readyFor, savedCompound, savedGame, savedResults, store } from "./data.js";
 import {
   addDays, computeStats, localDateStr, rankFill, stairStep, triedOrder, medalFor, pointsFor, resultPoints, shareSquares, shareText,
   classicLabel, isClassicDay, newestEra, playedDates, rulesNoticeDue, rulesNoticeText, betterMedal, resultMedal, scoreOf,
@@ -82,7 +82,7 @@ const OTHER_GAME = "https://pasapas.vercel.app/";
 const WORDTOMIND = "https://wordtomind.vercel.app/";
 const FLOODLIGHT = "https://floodlight-trivia.vercel.app/";
 const resultKey = (date, level) => `${date}:${level}`;
-const getResults = () => store.get("results", {});
+const getResults = savedResults;
 function saveResult(date, state) {
   const results = getResults();
   results[resultKey(date, state.puzzle.level)] = {
@@ -202,18 +202,28 @@ function statsRow(s) {
 let routeToken = 0;          // bumps on every navigation; stale async work checks it
 let cleanups = [];           // timers etc. owned by the current screen
 
-function route() {
-  routeToken++;
+async function route() {
+  const token = ++routeToken;
   cleanups.forEach((fn) => fn());
   cleanups = [];
   document.querySelectorAll("dialog").forEach((d) => d.close());
-  const hash = location.hash || "#/";
-  let m;
-  if ((m = hash.match(/^#\/game\/(\d+)\/([1-3]|easy|medium|hard)$/))) return showGame(Number(m[1]), m[2]);
-  if ((m = hash.match(/^#\/game\/(\d+)$/))) return openDay(Number(m[1]));
+  // Whatever goes wrong while a screen opens ends in words, never in an endless "Loading".
+  try {
+    await openScreen(location.hash || "#/");
+  } catch (err) {
+    console.error(err);
+    if (token === routeToken) render(topbar("meaning ladder"),
+      h("p", { class: "boot" }, "Couldn't load this screen. Check your connection and reload."));
+  }
+}
+
+function openScreen(hash) {
+  let m; // game numbers have at most 5 digits: a longer one has no date and would show "Invalid Date"
+  if ((m = hash.match(/^#\/game\/(\d{1,5})\/([1-3]|easy|medium|hard)$/))) return showGame(Number(m[1]), m[2]);
+  if ((m = hash.match(/^#\/game\/(\d{1,5})$/))) return openDay(Number(m[1]));
   if (hash === "#/archive") return showArchive();
   if (hash.startsWith("#/practice")) return location.replace("#/"); // old Unlimited links
-  if ((m = hash.match(/^#\/compound(?:\/(\d+))?$/))) return showCompound(m[1] && Number(m[1]));
+  if ((m = hash.match(/^#\/compound(?:\/(\d{1,5}))?$/))) return showCompound(m[1] && Number(m[1]));
   return showHome();
 }
 
@@ -397,7 +407,7 @@ async function showCompound(n) {
 
 // A day's compound ladder as a row: status text and the action.
 function compoundStatus(date) {
-  const c = store.get(`compound:${date}`);
+  const c = savedCompound(date);
   const solved = Boolean(c?.over && !c.gaveUp);
   const sub = c?.over ? (c.gaveUp ? "Gave up" : `Solved in ${c.path.length - 1} compounds`) : c?.path?.length > 1 ? "In progress" : "Not started";
   return { solved, over: Boolean(c?.over), sub, cta: c?.over ? "See route" : c?.path?.length > 1 ? "Resume" : "Play" };
@@ -457,9 +467,9 @@ async function showGame(n, level) {
   if (location.hash !== gameHref(n, levels, level)) return location.replace(gameHref(n, levels, level));
   const saveKey = `game:${date}:${level}`;
   // A saved game keeps its own puzzle, so a refresh can never swap it.
-  let state = store.get(saveKey);
+  let state = savedGame(saveKey, ladder.index);
   try {
-    if (state?.mode !== "linked") { // none yet, or a save from the old rules
+    if (!state) { // none yet, a damaged one, or a save from the old rules
       state = newState(await loadDailyPuzzle(ladder, date, level));
     }
     await readyFor(ladder, state.puzzle); // top-100-era games wait for the rest of the word map
@@ -534,10 +544,12 @@ function makeCountdown() {
   cleanups.push(() => clearInterval(timer));
   return () => {
     const el = h("p", { class: "countdown", role: "timer", "aria-live": "off" }); // inside a live region: without "off" it is read out every second
+    // Real clock on purpose (even with ?today=). The next local midnight is fixed once: worked out again on every
+    // tick, it would always be a day away and never arrive.
+    const start = new Date();
+    const midnight = new Date(start.getFullYear(), start.getMonth(), start.getDate() + 1);
     const tick = () => {
-      // Real clock on purpose (even with ?today=): time to the next local midnight.
-      const now = new Date();
-      const ms = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1) - now;
+      const ms = midnight - new Date();
       if (ms <= 0) { el.replaceChildren("New ladders are ready! ", h("a", { href: "#/" }, "Play them")); return; }
       const sec = Math.floor(ms / 1000);
       const pad = (x) => String(x).padStart(2, "0");
@@ -829,11 +841,13 @@ migrateStorage(); // one-time move of pre-levels saves to the per-level format
 window.addEventListener("hashchange", route);
 // A phone that slept through midnight still shows yesterday: redraw the home screen for the new day.
 let drawnOn = today();
-document.addEventListener("visibilitychange", () => {
+function redrawForNewDay() {
   if (document.hidden || today() === drawnOn) return;
   drawnOn = today();
   if (["", "#/"].includes(location.hash)) route();
-});
+}
+document.addEventListener("visibilitychange", redrawForNewDay);
+setInterval(redrawForNewDay, 30000); // a screen that never went dark gets no visibilitychange
 route();
 
 // Offline play and instant repeat visits (sw.js). Pages is always https;

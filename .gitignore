@@ -9,3 +9,6 @@ graphify-out/
 
 # Datamuse answers for build_compounds.py (rebuildable)
 scripts/cache/
+
+# Lint and page-test tools (npm ci)
+node_modules/
