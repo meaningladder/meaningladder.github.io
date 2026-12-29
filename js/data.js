@@ -169,7 +169,12 @@ export async function loadDailyPuzzle(base, dateStr, level) {
   const ladder = ladderAt(base, dateStr);
   const { config } = ladder;
   try {
-    const p = await getJson(puzzleFile(dateStr, level));
+    // Only "no such file" means there is none. A blip gets a second try: the seeded puzzle is not the one others play.
+    const p = await getJson(puzzleFile(dateStr, level)).catch(async (err) => {
+      if (err.status === 404) throw err;
+      await new Promise((r) => setTimeout(r, 1000));
+      return getJson(puzzleFile(dateStr, level));
+    });
     if (p.graphVersion === config.graphVersion && ladder.index.has(p.start) && ladder.index.has(p.goal)) {
       return p;
     }
