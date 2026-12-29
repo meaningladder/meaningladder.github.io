@@ -1,0 +1,12 @@
+{
+  "name": "meaning-ladder",
+  "private": true,
+  "description": "Only for the checks (make check). The site itself has no build step and ships none of this.",
+  "type": "module",
+  "devDependencies": {
+    "eslint": "^10.17.0",
+    "fast-check": "^4.11.1",
+    "globals": "^17.15.1",
+    "jsdom": "^31.3.0"
+  }
+}
