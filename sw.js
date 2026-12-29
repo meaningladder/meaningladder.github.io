@@ -11,6 +11,7 @@ const CACHE = "meaning-ladder-6"; // -6: compound ladder added (-5: clue-driven 
 // could never reload offline. Still network-first: these only serve offline.
 const SHELL = ["./", "style.css", "puzzle_config.json", "assets/fonts/nunito-latin-wght.woff2",
   "js/game.js", "js/data.js", "js/logic.js", "js/seeded.js", "js/icons.js", "js/compound.js"];
+const PATIENCE_MS = 5000;
 const VERSIONED = /\/data\/[a-z_]+_v\d+[a-z_]*\.(bin|json)$/;
 
 self.addEventListener("install", (event) => {
@@ -58,18 +59,20 @@ async function cacheFirst(req) {
 
 async function networkFirst(req) {
   const cache = await caches.open(CACHE);
-  try {
-    // "no-cache": ask the server every time (a cheap 304 when nothing changed),
-    // so a new deploy shows at once instead of after the browser's own cache expires.
-    const res = await fetch(req, { cache: "no-cache" });
+  // A page load gets the cached shell whatever its ?query is.
+  const saved = async () => (req.mode === "navigate"
+    ? (await cache.match(req, { ignoreSearch: true })) ?? (await cache.match("./"))
+    : await cache.match(req));
+  // "no-cache": ask the server every time (a cheap 304 when nothing changed),
+  // so a new deploy shows at once instead of after the browser's own cache expires.
+  const fresh = fetch(req, { cache: "no-cache" }).then((res) => {
     if (res.ok) cache.put(req, res.clone());
     return res;
-  } catch (err) {
-    // Offline. A page load gets the cached shell whatever its ?query is.
-    const hit = req.mode === "navigate"
-      ? (await cache.match(req, { ignoreSearch: true })) ?? (await cache.match("./"))
-      : await cache.match(req);
-    if (hit) return hit;
-    throw err;
+  });
+  try {
+    // A signal too weak to answer in 5 seconds counts as offline, if there is a saved copy.
+    return await Promise.race([fresh, new Promise((_, no) => setTimeout(() => no(new Error("too slow")), PATIENCE_MS))]);
+  } catch {
+    return (await saved()) ?? fresh;
   }
 }
