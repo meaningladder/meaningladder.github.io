@@ -9,7 +9,7 @@
 //   #/compound/12     day #12's compound ladder
 // For testing: ?today=YYYY-MM-DD pretends it's that date (local view only).
 
-import { FIRST_DAY, ladderFor, loadConfig, loadDailyPuzzle, loadLadder, migrateStorage, readyFor, store } from "./data.js";
+import { FIRST_DAY, ladderFor, loadConfig, loadDailyPuzzle, loadLadder, migrateStorage, readyFor, savedCompound, savedGame, savedResults, store } from "./data.js";
 import {
   addDays, computeStats, localDateStr, rankFill, stairStep, triedOrder, medalFor, pointsFor, resultPoints, shareSquares, shareText,
   classicLabel, isClassicDay, newestEra, playedDates, rulesNoticeDue, rulesNoticeText, betterMedal, resultMedal, scoreOf,
@@ -82,7 +82,7 @@ const OTHER_GAME = "https://pasapas.vercel.app/";
 const WORDTOMIND = "https://wordtomind.vercel.app/";
 const FLOODLIGHT = "https://floodlight-trivia.vercel.app/";
 const resultKey = (date, level) => `${date}:${level}`;
-const getResults = () => store.get("results", {});
+const getResults = savedResults;
 function saveResult(date, state) {
   const results = getResults();
   results[resultKey(date, state.puzzle.level)] = {
@@ -407,7 +407,7 @@ async function showCompound(n) {
 
 // A day's compound ladder as a row: status text and the action.
 function compoundStatus(date) {
-  const c = store.get(`compound:${date}`);
+  const c = savedCompound(date);
   const solved = Boolean(c?.over && !c.gaveUp);
   const sub = c?.over ? (c.gaveUp ? "Gave up" : `Solved in ${c.path.length - 1} compounds`) : c?.path?.length > 1 ? "In progress" : "Not started";
   return { solved, over: Boolean(c?.over), sub, cta: c?.over ? "See route" : c?.path?.length > 1 ? "Resume" : "Play" };
@@ -467,9 +467,9 @@ async function showGame(n, level) {
   if (location.hash !== gameHref(n, levels, level)) return location.replace(gameHref(n, levels, level));
   const saveKey = `game:${date}:${level}`;
   // A saved game keeps its own puzzle, so a refresh can never swap it.
-  let state = store.get(saveKey);
+  let state = savedGame(saveKey, ladder.index);
   try {
-    if (state?.mode !== "linked") { // none yet, or a save from the old rules
+    if (!state) { // none yet, a damaged one, or a save from the old rules
       state = newState(await loadDailyPuzzle(ladder, date, level));
     }
     await readyFor(ladder, state.puzzle); // top-100-era games wait for the rest of the word map

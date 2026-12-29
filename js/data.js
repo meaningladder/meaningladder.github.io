@@ -235,6 +235,38 @@ export const store = {
   },
 };
 
+// ------------------------------------------------------------ damaged saves
+// What is stored may be old, half-written or edited by hand. Each reader below gives back something every screen can
+// draw, or null, so a bad save costs that save and never the whole game.
+const isObj = (x) => x !== null && typeof x === "object" && !Array.isArray(x);
+const isCount = (x) => Number.isInteger(x) && x >= 0;
+const isWords = (x) => Array.isArray(x) && x.length > 0 && x.every((w) => typeof w === "string");
+
+export function savedResults() {
+  const good = ([key, r]) => /^\d{4}-\d{2}-\d{2}(:\w+)?$/.test(key) && isObj(r)
+    && (r.status === "gaveUp" || (r.status === "won" && r.par > 0 && (isCount(r.moves) || isCount(r.steps))));
+  const all = store.get("results");
+  return isObj(all) ? Object.fromEntries(Object.entries(all).filter(good)) : {};
+}
+
+// A game in progress or finished, if every word in it is on the word map.
+export function savedGame(key, index) {
+  const s = store.get(key);
+  const p = s?.puzzle;
+  const known = (w) => typeof w === "string" && index.has(w);
+  const isRung = (r) => r == null || (isObj(r) && isCount(r.hints) && Array.isArray(r.misses) && r.misses.every((m) => typeof m?.word === "string"));
+  const ok = s?.mode === "linked" && isObj(p) && known(p.start) && known(p.goal) && p.par > 0
+    && isWords(s.path) && s.path[0] === p.start && s.path.every(known)
+    && ["playing", "won", "gaveUp"].includes(s.status) && isCount(s.moves) && isCount(s.hints)
+    && Array.isArray(s.rungs) && s.rungs.every(isRung);
+  return ok ? s : null;
+}
+
+export function savedCompound(date) {
+  const c = store.get(`compound:${date}`);
+  return isWords(c?.path) && typeof c.goal === "string" ? { ...c, hints: isCount(c.hints) ? c.hints : 0 } : null;
+}
+
 // ------------------------------------------------------------ migration
 // Schema 8 (2026-11-21): the game is clue-driven and every published puzzle was
 // re-made. Saves and results from any older schema were played on different
@@ -252,7 +284,7 @@ export function migrateStorage() {
     if (key.split(":")[1] < FIRST_DAY) store.remove(key);
   }
   const results = store.get("results");
-  if (results && Object.keys(results).some((k) => k < FIRST_DAY)) {
+  if (isObj(results) && Object.keys(results).some((k) => k < FIRST_DAY)) {
     store.set("results", Object.fromEntries(Object.entries(results).filter(([k]) => k >= FIRST_DAY)));
   }
 }
