@@ -1,0 +1,22 @@
+{
+  "date": "2026-12-30",
+  "gameNumber": 60,
+  "level": "medium",
+  "start": "bottom",
+  "goal": "admiral",
+  "par": 4,
+  "theme": "Daily ladder",
+  "teaser": "",
+  "source": "seeded",
+  "graphVersion": 1,
+  "stepLimit": 10,
+  "twoWay": true,
+  "route": [
+    "bottom",
+    "side",
+    "front",
+    "rear",
+    "admiral"
+  ],
+  "reasons": []
+}
