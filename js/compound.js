@@ -112,8 +112,9 @@ function h(tag, props = {}, ...children) {
 let graph = null; // loaded once per visit
 
 // Today's compound ladder, saved per date as words so a refresh keeps it.
-// header(): the screen's top bar; live(): false once the user has navigated away.
-export async function playCompound(app, { date, store, header, live }) {
+// header(): the screen's top bar; live(): false once the user has navigated away;
+// confirm(yes, no): asks before the ladder ends.
+export async function playCompound(app, { date, store, header, live, confirm }) {
   try {
     if (!graph) {
       const res = await fetch("data/compounds_v1.json");
@@ -175,6 +176,8 @@ export async function playCompound(app, { date, store, header, live }) {
     draw();
   }
 
+  const askGiveUp = () => confirm(giveUp, () => app.querySelector(".guess input")?.focus());
+
   function giveUp() {
     over = true; gaveUp = true;
     while (path.at(-1) !== p.goal) path.push(nextSteps(g, p.dist, path.at(-1))[0]);
@@ -216,7 +219,7 @@ export async function playCompound(app, { date, store, header, live }) {
         over || path.length < 2 ? null : h("button", { class: "btn btn-quiet", onClick: back }, "Back"),
         over ? null : h("button", { class: "btn btn-quiet", onClick: hint, disabled: b !== undefined && left < 1 },
           b === undefined ? "Hint" : `Hint (${left} left)`),
-        over ? null : h("button", { class: "btn btn-quiet", onClick: giveUp }, "Give up"),
+        over ? null : h("button", { class: "btn btn-quiet", onClick: askGiveUp }, "Give up"),
         over ? h("a", { class: "btn", href: "#/" }, "Back to home") : null)].filter(Boolean)); // replaceChildren would print null as text
     if (!over) input.focus();
   }

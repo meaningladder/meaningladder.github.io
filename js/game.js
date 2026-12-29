@@ -179,6 +179,12 @@ async function showIntro() {
   openDialog("New rules", h("p", {}, rulesNoticeText(config, day)), [["Got it", null, true]]);
 }
 
+// Both games ask first: giving up ends the day's ladder and can't be undone.
+function confirmGiveUp(yes, no) {
+  openDialog("Give up?", h("p", {}, "We'll show you a way up. This ends the ladder."),
+    [["Keep playing", no], ["Give up", yes, true]]);
+}
+
 function showStats() {
   openDialog("Statistics", h("div", {}, statsRow(computeStats(getResults(), today()))));
 }
@@ -384,7 +390,7 @@ async function showCompound(n) {
     return;
   }
   render(header(), skeleton());
-  await playCompound(app, { date, store, header, live: () => token === routeToken });
+  await playCompound(app, { date, store, header, live: () => token === routeToken, confirm: confirmGiveUp });
 }
 
 // A day's compound ladder as a row: status text and the action.
@@ -600,7 +606,7 @@ function gameView(ladder, state, saveKey, date) {
 
   const menuWrap = gameMenu([
     ["Hint", hint, () => state.status === "playing"],
-    ["Give up", confirmGiveUp, () => state.status === "playing"],
+    ["Give up", askGiveUp, () => state.status === "playing"],
     ["How to play", showHelp, () => true],
     ["Statistics", showStats, () => true],
     ["Previous games", () => { location.hash = "#/archive"; }, () => true],
@@ -648,14 +654,13 @@ function gameView(ladder, state, saveKey, date) {
     update();
   }
 
-  function confirmGiveUp() {
-    openDialog("Give up?", h("p", {}, `We'll show you a way up. This ends the ladder.`),
-      [["Keep playing", () => input.focus()], ["Give up", () => {
-        state.status = "gaveUp";
-        saveResult(date, state);
-        save();
-        update();
-      }, true]]);
+  function askGiveUp() {
+    confirmGiveUp(() => {
+      state.status = "gaveUp";
+      saveResult(date, state);
+      save();
+      update();
+    }, () => input.focus());
   }
 
   // ---- rendering
