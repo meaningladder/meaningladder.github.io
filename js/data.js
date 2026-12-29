@@ -2,11 +2,14 @@
 import { buildReverse } from "./logic.js";
 import { DEFAULT_STEP_LIMIT, LEVELS, candidatePool, dropLinks, cutNeighbors, dropSteps, relKey, twoWayNeighbors, excludedWords, gameNumber, inDegrees, informativeKeys, levelBand, puzzleFile, rulesFor, seedBase, seededLinkedPuzzle } from "./seeded.js";
 
-async function getJson(url) {
-  const res = await fetch(url, { cache: "no-cache" }); // revalidate; puzzles appear daily
+// Every download goes through here. On a weak signal a request can hang for minutes, so each one gets a time limit,
+// and an error page counts as a failure. The limit covers the whole body: big files get longer.
+export async function getFile(url, { ms = 20000, ...options } = {}) {
+  const res = await fetch(url, { ...options, signal: AbortSignal.timeout?.(ms) }); // ?. for phones too old to have it
   if (!res.ok) throw Object.assign(new Error(`${url}: HTTP ${res.status}`), { status: res.status });
-  return res.json();
+  return res;
 }
+const getJson = async (url) => (await getFile(url, { cache: "no-cache" })).json(); // revalidate; puzzles appear daily
 
 let configPromise = null;
 export function loadConfig() {
@@ -16,8 +19,7 @@ export function loadConfig() {
 // Little-endian uint16 rows (scripts/build_graph_bin.py) -> one array per word.
 // DataView reads the byte order explicitly, so this is right on any CPU.
 async function getRows(url, count, width) {
-  const res = await fetch(url);
-  if (!res.ok) throw Object.assign(new Error(`${url}: HTTP ${res.status}`), { status: res.status });
+  const res = await getFile(url, { ms: 90000 }); // up to 2.4 MB
   const buf = await res.arrayBuffer();
   if (buf.byteLength !== count * width * 2) throw new Error(`${url}: unexpected size`);
   const view = new DataView(buf);
@@ -35,8 +37,7 @@ async function getRows(url, count, width) {
 // About 120 KB, cached by name like the graph.
 async function loadRelations(v) {
   const header = await getJson(`data/relations_v${v}.json`);
-  const res = await fetch(`data/relations_v${v}.bin`);
-  if (!res.ok) throw new Error(`relations: HTTP ${res.status}`);
+  const res = await getFile(`data/relations_v${v}.bin`, { ms: 60000 });
   const view = new DataView(await res.arrayBuffer());
   const n = header.count;
   const map = new Map();

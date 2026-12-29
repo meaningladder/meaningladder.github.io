@@ -4,6 +4,7 @@
 // (versioned and cached forever by sw.js: a rebuilt graph must ship as _v2).
 import { fnv1a32, mulberry32 } from "./seeded.js";
 import { hintOrder } from "./logic.js";
+import { getFile } from "./data.js";
 
 const FAMILIAR = 0.5; // per million: the hidden planned route only uses links at least this common
 const SEP = [" ", "-", ""]; // open, hyphen, closed (OPEN/HYPHEN/CLOSED in build_compounds.py)
@@ -117,12 +118,11 @@ let graph = null; // loaded once per visit
 export async function playCompound(app, { date, store, header, live, confirm }) {
   try {
     if (!graph) {
-      const res = await fetch("data/compounds_v1.json");
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      graph = makeGraph(await res.json());
+      graph = makeGraph(await (await getFile("data/compounds_v1.json", { ms: 60000 })).json());
     }
   } catch (err) {
-    if (live()) app.replaceChildren(header(), h("p", { class: "boot" }, `Couldn't load the compounds: ${err.message}`));
+    console.error(err);
+    if (live()) app.replaceChildren(header(), h("p", { class: "boot" }, "Couldn't load the compounds. Check your connection and reload."));
     return;
   }
   if (!live()) return;
