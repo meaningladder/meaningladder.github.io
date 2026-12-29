@@ -13,7 +13,8 @@ const getJson = async (url) => (await getFile(url, { cache: "no-cache" })).json(
 
 let configPromise = null;
 export function loadConfig() {
-  return (configPromise ??= getJson("puzzle_config.json"));
+  // A failure is not kept: the next screen tries again.
+  return (configPromise ??= getJson("puzzle_config.json").catch((err) => { configPromise = null; throw err; }));
 }
 
 // Little-endian uint16 rows (scripts/build_graph_bin.py) -> one array per word.

@@ -202,12 +202,22 @@ function statsRow(s) {
 let routeToken = 0;          // bumps on every navigation; stale async work checks it
 let cleanups = [];           // timers etc. owned by the current screen
 
-function route() {
-  routeToken++;
+async function route() {
+  const token = ++routeToken;
   cleanups.forEach((fn) => fn());
   cleanups = [];
   document.querySelectorAll("dialog").forEach((d) => d.close());
-  const hash = location.hash || "#/";
+  // Whatever goes wrong while a screen opens ends in words, never in an endless "Loading".
+  try {
+    await openScreen(location.hash || "#/");
+  } catch (err) {
+    console.error(err);
+    if (token === routeToken) render(topbar("meaning ladder"),
+      h("p", { class: "boot" }, "Couldn't load this screen. Check your connection and reload."));
+  }
+}
+
+function openScreen(hash) {
   let m;
   if ((m = hash.match(/^#\/game\/(\d+)\/([1-3]|easy|medium|hard)$/))) return showGame(Number(m[1]), m[2]);
   if ((m = hash.match(/^#\/game\/(\d+)$/))) return openDay(Number(m[1]));
