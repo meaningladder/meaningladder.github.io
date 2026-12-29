@@ -523,7 +523,7 @@ function makeCountdown() {
   let timer = null;
   cleanups.push(() => clearInterval(timer));
   return () => {
-    const el = h("p", { class: "countdown" });
+    const el = h("p", { class: "countdown", role: "timer", "aria-live": "off" }); // inside a live region: without "off" it is read out every second
     const tick = () => {
       // Real clock on purpose (even with ?today=): time to the next local midnight.
       const now = new Date();
