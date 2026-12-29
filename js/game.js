@@ -179,6 +179,12 @@ async function showIntro() {
   openDialog("New rules", h("p", {}, rulesNoticeText(config, day)), [["Got it", null, true]]);
 }
 
+// Both games ask first: giving up ends the day's ladder and can't be undone.
+function confirmGiveUp(yes, no) {
+  openDialog("Give up?", h("p", {}, "We'll show you a way up. This ends the ladder."),
+    [["Keep playing", no], ["Give up", yes, true]]);
+}
+
 function showStats() {
   openDialog("Statistics", h("div", {}, statsRow(computeStats(getResults(), today()))));
 }
@@ -262,6 +268,8 @@ function todayRow(n, { r, inProgress }) {
     h("span", { class: "today-text" }, h("b", {}, name), h("span", {}, sub)), action);
 }
 
+const newTab = () => h("span", { class: "visually-hidden" }, " (opens in a new tab)");
+
 async function showHome() {
   document.title = "Meaning Ladder";
   const token = routeToken;
@@ -312,12 +320,12 @@ async function showHome() {
     h("a", { class: "btn btn-quiet btn-wide home-archive", href: "#/archive" }, "Previous games"),
     // Our other daily word game, black and orange so it stands out.
     h("a", { class: "btn btn-wide other-game-link", href: OTHER_GAME, target: "_blank", rel: "noopener" },
-      "Play pasApas, our other word game"),
+      "Play pasApas, our other word game", newTab()),
     // Our third game: a quiet button, so pasApas stays the one that stands out.
     h("a", { class: "btn btn-quiet btn-wide other-game-quiet", href: WORDTOMIND, target: "_blank", rel: "noopener" },
-      "Play wordToMind, our daily word race"),
+      "Play wordToMind, our daily word race", newTab()),
     h("a", { class: "btn btn-quiet btn-wide other-game-quiet", href: FLOODLIGHT, target: "_blank", rel: "noopener" },
-      "Play Floodlight, our daily hot seat"),
+      "Play Floodlight, our daily hot seat", newTab()),
     h("footer", { class: "home-foot" },
       h("button", { class: "link-btn", onClick: () => showHelp() }, "How to play"),
       h("button", { class: "link-btn", onClick: showStats }, "Statistics")),
@@ -384,7 +392,7 @@ async function showCompound(n) {
     return;
   }
   render(header(), skeleton());
-  await playCompound(app, { date, store, header, live: () => token === routeToken });
+  await playCompound(app, { date, store, header, live: () => token === routeToken, confirm: confirmGiveUp });
 }
 
 // A day's compound ladder as a row: status text and the action.
@@ -484,6 +492,14 @@ function gameMenu(items) {
     }
   }
   menuBtn.addEventListener("click", () => openMenu(menu.hidden));
+  // role="menu" promises arrow keys to screen-reader and keyboard players.
+  menu.addEventListener("keydown", (e) => {
+    const step = { ArrowDown: 1, ArrowUp: -1 }[e.key];
+    if (!step) return;
+    e.preventDefault();
+    const all = [...menu.querySelectorAll("button:not(:disabled)")];
+    all[(all.indexOf(document.activeElement) + step + all.length) % all.length].focus();
+  });
   const onDocClick = (e) => { if (!wrap.contains(e.target)) openMenu(false); };
   const onKey = (e) => { if (e.key === "Escape" && !menu.hidden) { openMenu(false); menuBtn.focus(); } };
   document.addEventListener("click", onDocClick);
@@ -517,7 +533,7 @@ function makeCountdown() {
   let timer = null;
   cleanups.push(() => clearInterval(timer));
   return () => {
-    const el = h("p", { class: "countdown" });
+    const el = h("p", { class: "countdown", role: "timer", "aria-live": "off" }); // inside a live region: without "off" it is read out every second
     const tick = () => {
       // Real clock on purpose (even with ?today=): time to the next local midnight.
       const now = new Date();
@@ -595,12 +611,12 @@ function gameView(ladder, state, saveKey, date) {
   const tried = h("section", { class: "tried", hidden: true, "aria-label": "Wrong words for this rung" });
   const win = h("section", { class: "card win", hidden: true, "aria-live": "polite" });
   const ladderEl = h("ol", { class: "ladder", "aria-label": `Ladder from ${puzzle.start} up to ${puzzle.goal}` });
-  const hintBtn = h("button", { class: "btn btn-quiet", onClick: hint, title: "Shows one letter of the next word. Costs one move." }, "Hint");
+  const hintBtn = h("button", { class: "btn btn-quiet", onClick: hint, }, "Hint (costs 1 move)");
   const actions = h("div", { class: "actions" }, hintBtn);
 
   const menuWrap = gameMenu([
     ["Hint", hint, () => state.status === "playing"],
-    ["Give up", confirmGiveUp, () => state.status === "playing"],
+    ["Give up", askGiveUp, () => state.status === "playing"],
     ["How to play", showHelp, () => true],
     ["Statistics", showStats, () => true],
     ["Previous games", () => { location.hash = "#/archive"; }, () => true],
@@ -648,14 +664,13 @@ function gameView(ladder, state, saveKey, date) {
     update();
   }
 
-  function confirmGiveUp() {
-    openDialog("Give up?", h("p", {}, `We'll show you a way up. This ends the ladder.`),
-      [["Keep playing", () => input.focus()], ["Give up", () => {
-        state.status = "gaveUp";
-        saveResult(date, state);
-        save();
-        update();
-      }, true]]);
+  function askGiveUp() {
+    confirmGiveUp(() => {
+      state.status = "gaveUp";
+      saveResult(date, state);
+      save();
+      update();
+    }, () => input.focus());
   }
 
   // ---- rendering
@@ -812,6 +827,13 @@ function gameView(ladder, state, saveKey, date) {
 // ------------------------------------------------------------ start
 migrateStorage(); // one-time move of pre-levels saves to the per-level format
 window.addEventListener("hashchange", route);
+// A phone that slept through midnight still shows yesterday: redraw the home screen for the new day.
+let drawnOn = today();
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden || today() === drawnOn) return;
+  drawnOn = today();
+  if (["", "#/"].includes(location.hash)) route();
+});
 route();
 
 // Offline play and instant repeat visits (sw.js). Pages is always https;
