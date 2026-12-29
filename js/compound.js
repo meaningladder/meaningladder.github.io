@@ -122,7 +122,8 @@ export async function playCompound(app, { date, store, header, live, confirm }) 
       graph = makeGraph(await res.json());
     }
   } catch (err) {
-    if (live()) app.replaceChildren(header(), h("p", { class: "boot" }, `Couldn't load the compounds: ${err.message}`));
+    console.error(err);
+    if (live()) app.replaceChildren(header(), h("p", { class: "boot" }, "Couldn't load the compounds. Check your connection and reload."));
     return;
   }
   if (!live()) return;
