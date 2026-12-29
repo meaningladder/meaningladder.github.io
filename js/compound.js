@@ -4,6 +4,7 @@
 // (versioned and cached forever by sw.js: a rebuilt graph must ship as _v2).
 import { fnv1a32, mulberry32 } from "./seeded.js";
 import { hintOrder } from "./logic.js";
+import { getFile, savedCompound } from "./data.js";
 
 const FAMILIAR = 0.5; // per million: the hidden planned route only uses links at least this common
 const SEP = [" ", "-", ""]; // open, hyphen, closed (OPEN/HYPHEN/CLOSED in build_compounds.py)
@@ -126,9 +127,7 @@ let graph = null; // loaded once per visit
 export async function playCompound(app, { date, num, store, header, live, confirm, shareBtn, countdown }) {
   try {
     if (!graph) {
-      const res = await fetch("data/compounds_v1.json");
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      graph = makeGraph(await res.json());
+      graph = makeGraph(await (await getFile("data/compounds_v1.json", { ms: 60000 })).json());
     }
   } catch (err) {
     console.error(err);
@@ -138,15 +137,17 @@ export async function playCompound(app, { date, num, store, header, live, confir
   if (!live()) return;
   const g = graph;
   const key = `compound:${date}`;
-  const saved = store.get(key);
-  const known = saved?.path?.every((w) => g.index.has(w)) && g.index.has(saved.goal);
+  const saved = savedCompound(date);
+  // Known only if every step is still a real compound on this word map.
+  const at = (saved?.path ?? []).map((w) => g.index.get(w));
+  const known = saved && g.index.has(saved.goal) && at.every((i, k) => i !== undefined && (k === 0 || g.out[at[k - 1]]?.has(i)));
   const p = known ? { start: g.index.get(saved.path[0]), goal: g.index.get(saved.goal) } : dailyPuzzle(g, date);
   if (!p) { app.replaceChildren(header(), h("p", { class: "boot" }, "No compound ladder today.")); return; }
   p.dist ??= distTo(g, p.goal);
   let path = known ? saved.path.map((w) => g.index.get(w)) : [p.start];
   let over = Boolean(known && saved.over), gaveUp = Boolean(known && saved.gaveUp), msg = "";
   let bad = false; // msg is a rejection: shown in the error colour, and the word stays selected
-  let hints = known ? saved.hints ?? 0 : 0; // letters shown for the current step
+  let hints = known ? saved.hints : 0; // letters shown for the current step
 
   const save = () => store.set(key, { goal: g.words[p.goal], path: path.map((i) => g.words[i]), over, gaveUp, hints });
   // The word hints spell out: the most familiar step closer from here, or undefined at a dead end.

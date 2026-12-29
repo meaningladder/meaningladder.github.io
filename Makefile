@@ -24,7 +24,7 @@ NOAI  ?=
 UI_FILES := index.html style.css js/game.js js/data.js js/seeded.js js/icons.js
 
 .DEFAULT_GOAL := help
-.PHONY: help setup test test-py test-js check audit graph graph-bin relations candidates era-exclude fixtures vectors \
+.PHONY: help setup test test-py test-js lint check audit graph graph-bin relations candidates era-exclude fixtures vectors \
         serve preview puzzles cloud-dry-run cloud-status secret-check redeploy clean
 
 help: ## List all targets
@@ -37,6 +37,7 @@ setup: ## Create .venv, install dependencies, download WordNet data
 	@# No `pip install --upgrade pip`: on Windows it can break pip mid-upgrade.
 	$(PY) -m pip install --disable-pip-version-check -r requirements.txt
 	$(PY) -m nltk.downloader -q wordnet omw-1.4 stopwords
+	npm ci --ignore-scripts
 
 # ---------------------------------------------------------------- tests & audits
 test: test-py test-js ## Run both test suites
@@ -44,10 +45,13 @@ test: test-py test-js ## Run both test suites
 test-py: ## Python tests (word filters, graph, BFS, generator, AI text checks)
 	$(PY) -m pytest -q
 
-test-js: ## JavaScript tests (game rules + Python/JS seeded parity)
+test-js: ## JavaScript tests (game rules, real screens, worker, Python/JS seeded parity)
 	node --test "tests/js/*.test.mjs"
 
-check: audit test ## Everything CI checks
+lint: ## Mistakes that once broke a game: unguarded storage, requests with no time limit, kept failures
+	npx eslint .
+
+check: audit lint test ## Everything CI checks
 
 audit: ## Design + security audits (dashes, CSP, pinned actions, leaked keys)
 	@# Byte pattern for U+2013/U+2014 in UTF-8: a literal dash here never matched under make on Windows.

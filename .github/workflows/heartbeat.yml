@@ -32,7 +32,10 @@ jobs:
             # puzzles/<day>-<level>.json (scripts/generate_puzzle.py puzzle_filename)
             url="$site/puzzles/$day-$level.json"
             code=$(curl -s -o /dev/null -w '%{http_code}' --retry 3 --retry-delay 20 "$url")
-            if [ "$code" = "200" ]; then echo "ok   $url"; found=1; else echo "--   $url returned $code"; fi
+            if [ "$code" != "200" ]; then echo "--   $url returned $code"; continue; fi
+            echo "ok   $url"; found=1
+            # A late daily run writes the spare (seeded) puzzle. The page looks fine, so say it here.
+            [ "$(curl -s --retry 3 "$url" | jq -r .source)" = "ai" ] || { echo "::error::$day has the spare puzzle, not an AI one: did the daily job run after 10:00 UTC?"; failed=1; }
           done
           [ "$found" = 1 ] || { echo "::error::no puzzle live for $day"; failed=1; }
           code=$(curl -s -o /dev/null -w '%{http_code}' "$site/")

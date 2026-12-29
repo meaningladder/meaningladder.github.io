@@ -147,7 +147,7 @@ Run `make` to list everything. The ones you'll use most:
 | Command | What it does |
 |---|---|
 | `make setup` | Create `.venv`, install dependencies, download WordNet data |
-| `make check` | Design/security audits + all tests (exactly what CI runs) |
+| `make check` | Design/security audits + lint + all tests (exactly what CI runs) |
 | `make serve` | Play locally at http://localhost:8000 |
 | `make preview DATE=2026-11-16` | Preview an AI puzzle without saving (`NOAI=1` for the free seeded one) |
 | `make candidates` | Rebuild start/goal words after editing the exclude list |
