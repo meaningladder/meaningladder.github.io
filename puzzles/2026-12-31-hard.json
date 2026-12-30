@@ -1,0 +1,23 @@
+{
+  "date": "2026-12-31",
+  "gameNumber": 61,
+  "level": "hard",
+  "start": "location",
+  "goal": "edition",
+  "par": 5,
+  "theme": "Daily ladder",
+  "teaser": "",
+  "source": "seeded",
+  "graphVersion": 1,
+  "stepLimit": 10,
+  "twoWay": true,
+  "route": [
+    "location",
+    "area",
+    "section",
+    "chapter",
+    "book",
+    "edition"
+  ],
+  "reasons": []
+}
