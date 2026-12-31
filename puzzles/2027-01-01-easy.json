@@ -1,0 +1,21 @@
+{
+  "date": "2027-01-01",
+  "gameNumber": 62,
+  "level": "easy",
+  "start": "egg",
+  "goal": "seal",
+  "par": 3,
+  "theme": "Daily ladder",
+  "teaser": "",
+  "source": "seeded",
+  "graphVersion": 1,
+  "stepLimit": 10,
+  "twoWay": true,
+  "route": [
+    "egg",
+    "chicken",
+    "meat",
+    "seal"
+  ],
+  "reasons": []
+}
