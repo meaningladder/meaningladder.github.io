@@ -1,0 +1,22 @@
+{
+  "date": "2027-01-02",
+  "gameNumber": 63,
+  "level": "medium",
+  "start": "reader",
+  "goal": "hand",
+  "par": 4,
+  "theme": "Daily ladder",
+  "teaser": "",
+  "source": "seeded",
+  "graphVersion": 1,
+  "stepLimit": 10,
+  "twoWay": true,
+  "route": [
+    "reader",
+    "essay",
+    "writing",
+    "pen",
+    "hand"
+  ],
+  "reasons": []
+}
