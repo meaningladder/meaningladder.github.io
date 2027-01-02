@@ -1,0 +1,23 @@
+{
+  "date": "2027-01-03",
+  "gameNumber": 64,
+  "level": "hard",
+  "start": "blood",
+  "goal": "plaque",
+  "par": 5,
+  "theme": "Daily ladder",
+  "teaser": "",
+  "source": "seeded",
+  "graphVersion": 1,
+  "stepLimit": 10,
+  "twoWay": true,
+  "route": [
+    "blood",
+    "brain",
+    "memory",
+    "remembrance",
+    "memorial",
+    "plaque"
+  ],
+  "reasons": []
+}
